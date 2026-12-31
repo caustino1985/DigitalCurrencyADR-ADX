@@ -1,0 +1,8 @@
+{
+  "name": "Americana Digital Reserve & Exchange",
+  "description": "Full-stack blockchain reserve and digital asset exchange platform featuring pro rata allocation, order book trading, asset conversion pathways, Recharts portfolio valuation curves, custody reconciliation, and Gemini-powered image & KYC verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

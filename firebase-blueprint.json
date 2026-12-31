@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and role metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "name": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email"]
+    },
+    "SheetSyncRecord": {
+      "title": "SheetSyncRecord",
+      "description": "User Google Sheets export history and document links",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "spreadsheetId": { "type": "string", "maxLength": 128 },
+        "spreadsheetUrl": { "type": "string", "maxLength": 512 },
+        "title": { "type": "string", "maxLength": 256 },
+        "sheetType": { "type": "string", "maxLength": 64 },
+        "syncedRows": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "spreadsheetId", "title"]
+    },
+    "PortfolioSnapshot": {
+      "title": "PortfolioSnapshot",
+      "description": "Historical portfolio total value and reserve breakdown snapshot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 64 },
+        "totalValue": { "type": "number" },
+        "tADRValue": { "type": "number" },
+        "stablecoinValue": { "type": "number" },
+        "cryptoValue": { "type": "number" },
+        "rwaValue": { "type": "number" }
+      },
+      "required": ["id", "userId", "timestamp", "totalValue"]
+    },
+    "GoogleWalletXfer": {
+      "title": "GoogleWalletXfer",
+      "description": "Google Wallet reserve transfer (xfer) pass record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "direction": { "type": "string", "maxLength": 32 },
+        "asset": { "type": "string", "maxLength": 16 },
+        "amount": { "type": "number" },
+        "usdValue": { "type": "number" },
+        "feeUsd": { "type": "number" },
+        "recipientEmail": { "type": "string", "maxLength": 256 },
+        "passObjectId": { "type": "string", "maxLength": 128 },
+        "signingMode": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 32 },
+        "memo": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "direction", "asset", "amount", "recipientEmail", "passObjectId", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data keyed by user ID"
+    },
+    "/users/{userId}/sheets/{sheetId}": {
+      "schema": "SheetSyncRecord",
+      "description": "Google Sheet synchronization records owned by the user"
+    },
+    "/users/{userId}/portfolio_snapshots/{snapshotId}": {
+      "schema": "PortfolioSnapshot",
+      "description": "Historical valuation snapshots for the member portfolio"
+    },
+    "/users/{userId}/google_wallet_xfers/{xferId}": {
+      "schema": "GoogleWalletXfer",
+      "description": "Google Wallet transfer passes created by the user"
+    }
+  }
+}

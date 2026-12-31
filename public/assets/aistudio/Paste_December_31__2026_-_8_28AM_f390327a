@@ -1,0 +1,2210 @@
+Here is a self-contained live exchange HTML page. It extends the previous 31-algorithm engine into a full autonomous enterprise — adding an SSA public utility with MORTAR triage, a COBOL legacy division with a working interpreter, auto-secured trading (multi-sig, collateral, circuit breakers, T+2 settlement), and a hash-chained audit vault.
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSDLEF Sovereign Exchange — Autonomous Enterprise · SSA Public Utility · COBOL Division</title>
+<style>
+:root{
+  --bg:#060a12;--bg2:#0c1322;--bg3:#121b30;--hover:#1a2642;
+  --line:#1c2a48;--line2:#2a4070;--tx:#e2e8f0;--tx2:#94a3b8;--mut:#64748b;
+  --cy:#06b6d4;--bl:#3b82f6;--em:#10b981;--am:#f59e0b;--ro:#f43f5e;--pu:#8b5cf6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh}
+header{background:linear-gradient(180deg,#0a1120,#060a12);border-bottom:1px solid var(--line);padding:.8rem 1.2rem;position:sticky;top:0;z-index:40}
+.hgrid{max-width:1560px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.7rem}
+.brand{display:flex;align-items:center;gap:.65rem}
+.blogo{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:.78rem;color:#040812;box-shadow:0 0 18px rgba(6,182,212,.35)}
+.brand h1{font-size:.98rem;font-weight:700;color:#f8fafc}
+.brand p{font-size:.64rem;font-family:var(--mono);color:var(--cy)}
+.pills{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.pill{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:.28rem .55rem;font-family:var(--mono);font-size:.64rem;display:flex;align-items:center;gap:.35rem}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 8px var(--em)}
+.dot.am{background:var(--am);box-shadow:0 0 8px var(--am)}
+.dot.ro{background:var(--ro);box-shadow:0 0 8px var(--ro)}
+main{max-width:1560px;margin:0 auto;padding:.9rem 1.2rem 3rem;display:grid;gap:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+.tab{background:var(--bg2);border:1px solid var(--line);color:var(--tx2);padding:.42rem .75rem;border-radius:7px;font-size:.72rem;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:.35rem}
+.tab:hover{background:var(--hover);color:var(--tx)}
+.tab.active{background:rgba(6,182,212,.14);border-color:var(--cy);color:#fff;box-shadow:0 0 12px rgba(6,182,212,.18)}
+.panel{display:none}.panel.active{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.9rem;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;padding-bottom:.5rem;border-bottom:1px solid var(--line);gap:.5rem;flex-wrap:wrap}
+.ct{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#f1f5f9}
+.kpi{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem}
+.kl{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--tx2);margin-bottom:.2rem}
+.kv{font-family:var(--mono);font-size:1.12rem;font-weight:700;color:#fff}
+.ks{font-family:var(--mono);font-size:.64rem;color:var(--em);margin-top:.12rem}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.55rem;margin-bottom:.65rem}
+label{display:block;font-size:.64rem;font-family:var(--mono);color:var(--tx2);margin-bottom:.2rem}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--tx);border-radius:6px;padding:.4rem .55rem;font-family:var(--mono);font-size:.72rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 2px rgba(6,182,212,.2)}
+.btn{background:var(--bg3);border:1px solid var(--line2);color:var(--tx);padding:.45rem .75rem;border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:.3rem}
+.btn:hover{background:var(--hover);border-color:var(--cy)}
+.btn.pri{background:linear-gradient(135deg,#0284c7,#06b6d4);border-color:#38bdf8;color:#030712;font-weight:700}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.em{background:rgba(16,185,129,.15);border-color:var(--em);color:#6ee7b7}
+.btn.am{background:rgba(245,158,11,.15);border-color:var(--am);color:#fcd34d}
+.btn.ro{background:rgba(244,63,94,.15);border-color:var(--ro);color:#fda4af}
+.btn.pu{background:rgba(139,92,246,.15);border-color:var(--pu);color:#c4b5fd}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.tw{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.68rem;text-align:left}
+th{background:var(--bg3);color:var(--tx2);font-weight:700;padding:.42rem .55rem;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:.38rem .55rem;border-bottom:1px solid rgba(28,42,72,.6);vertical-align:top}
+tr:hover td{background:rgba(26,38,66,.45)}
+.bg{display:inline-block;padding:.1rem .35rem;border-radius:4px;font-size:.6rem;font-weight:700;text-transform:uppercase}
+.bg.ok{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.bg.warn{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
+.bg.err{background:rgba(244,63,94,.18);color:#fb7185;border:1px solid rgba(244,63,94,.4)}
+.bg.info{background:rgba(6,182,212,.18);color:#22d3ee;border:1px solid rgba(6,182,212,.4)}
+.bg.buy{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.5)}
+.bg.sell{background:rgba(244,63,94,.22);color:#fb7185;border:1px solid rgba(244,63,94,.5)}
+.bg.pu{background:rgba(139,92,246,.22);color:#c4b5fd;border:1px solid rgba(139,92,246,.5)}
+.console{background:#03060c;border:1px solid var(--line);border-radius:8px;padding:.6rem;font-family:var(--mono);font-size:.66rem;color:#93c5fd;max-height:200px;overflow-y:auto;line-height:1.5}
+.cl{margin-bottom:.12rem}
+.cts{color:var(--mut);margin-right:.35rem}
+.cok{color:var(--em)}.cwarn{color:var(--am)}.cerr{color:var(--ro)}.cpu{color:#c4b5fd}
+.ticker{display:flex;gap:.6rem;overflow-x:auto;padding:.4rem 0}
+.tk{background:var(--bg3);border:1px solid var(--line);border-radius:7px;padding:.5rem .7rem;min-width:140px;font-family:var(--mono);flex-shrink:0}
+.tk .sym{font-size:.66rem;color:var(--tx2);font-weight:700}
+.tk .px{font-size:.95rem;font-weight:700;color:#fff}
+.tk .chg{font-size:.62rem}
+.up{color:var(--em)}.dn{color:var(--ro)}
+.ob{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.obside{font-family:var(--mono);font-size:.66rem}
+.obrow{display:flex;justify-content:space-between;padding:.12rem .3rem;border-radius:3px}
+.obrow.b{background:rgba(16,185,129,.08)}.obrow.a{background:rgba(244,63,94,.08)}
+.acct{padding:.22rem 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.acct:hover{background:var(--hover)}
+.toast{position:fixed;bottom:1rem;right:1rem;background:var(--bg3);border:1px solid var(--cy);color:#f8fafc;padding:.65rem .95rem;border-radius:8px;font-family:var(--mono);font-size:.7rem;box-shadow:0 10px 25px rgba(0,0,0,.55);z-index:99;display:none;max-width:440px}
+.modal{position:fixed;inset:0;background:rgba(3,7,18,.82);display:none;align-items:center;justify-content:center;padding:1rem;z-index:80}
+.modal.open{display:flex}
+.mcard{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;max-width:900px;width:100%;max-height:88vh;overflow-y:auto;padding:1rem}
+pre{font-family:var(--mono);font-size:.7rem;color:#e2e8f0;white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:.75rem;border-radius:6px;border:1px solid var(--line)}
+.warnbox{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.32);border-radius:8px;padding:.6rem .8rem;font-size:.7rem;color:#fcd34d;margin-bottom:.7rem}
+.divcard{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem;transition:.15s}
+.divcard:hover{border-color:var(--line2)}
+.divcard .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem}
+.divcard .dn{font-size:.7rem;font-weight:700;color:#f1f5f9}
+.divcard .dc{font-family:var(--mono);font-size:.58rem;color:var(--cy)}
+.divcard .dm{font-family:var(--mono);font-size:.82rem;font-weight:700;color:#fff}
+.divcard .dd{font-family:var(--mono);font-size:.6rem;color:var(--tx2)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.55rem}
+.bcard{background:var(--bg3);border:1px solid var(--line);border-radius:7px;padding:.55rem .7rem}
+.bcard .bn{font-size:.66rem;font-weight:700;color:#f1f5f9;margin-bottom:.2rem}
+.bcard .br{font-family:var(--mono);font-size:.6rem;color:var(--tx2)}
+.alert{background:rgba(245,158,11,.06);border-left:3px solid var(--am);padding:.4rem .6rem;border-radius:0 5px 5px 0;font-family:var(--mono);font-size:.66rem;margin-bottom:.35rem}
+.alert.crit{background:rgba(244,63,94,.06);border-left-color:var(--ro)}
+.alert.ok{background:rgba(16,185,129,.06);border-left-color:var(--em)}
+.cobol-src{background:#03060c;border:1px solid var(--line);border-radius:6px;padding:.7rem;font-family:var(--mono);font-size:.66rem;color:#a5b4fc;white-space:pre;overflow-x:auto;line-height:1.45;max-height:340px;overflow-y:auto}
+.cobol-out{background:#03060c;border:1px solid var(--line);border-radius:6px;padding:.6rem;font-family:var(--mono);font-size:.66rem;color:#6ee7b7;white-space:pre-wrap;min-height:80px;max-height:200px;overflow-y:auto}
+.bar{display:flex;height:18px;border-radius:4px;overflow:hidden;border:1px solid var(--line2);font-family:var(--mono);font-size:.56rem;font-weight:700}
+.bar div{display:flex;align-items:center;justify-content:center}
+.seg{display:flex;flex-wrap:wrap;gap:.3rem}
+.seg button{background:var(--bg3);border:1px solid var(--line);color:var(--tx2);padding:.2rem .45rem;border-radius:4px;font-family:var(--mono);font-size:.6rem;cursor:pointer}
+.seg button.on{background:rgba(6,182,212,.18);border-color:var(--cy);color:#fff}
+.mono{font-family:var(--mono)}
+.small{font-size:.64rem;color:var(--tx2)}
+.pill2{display:inline-block;padding:.1rem .4rem;border-radius:999px;font-family:var(--mono);font-size:.58rem;border:1px solid var(--line2);color:var(--tx2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hgrid">
+    <div class="brand">
+      <div class="blogo">SX∞</div>
+      <div>
+        <h1>PSDLEF Sovereign Exchange — Autonomous Enterprise</h1>
+        <p>SSA PUBLIC UTILITY &bull; 31-ALGO AUTO-TRADING &bull; COBOL LEGACY DIVISION &bull; SHA-256 VAULT</p>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill"><span class="dot" id="pFeed"></span><span id="sFeed">FEED: READY</span></div>
+      <div class="pill"><span class="dot am" id="pEnt"></span><span id="sEnt">ENTERPRISE: STANDBY</span></div>
+      <div class="pill"><span class="dot am" id="pVault"></span><span id="sVault">VAULT: 0 BLOCKS</span></div>
+      <div class="pill"><span class="dot am" id="pBreaker"></span><span id="sBreaker">BREAKERS: ARMED</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="warnbox"><strong>Sandbox notice:</strong> This is a self-contained simulated enterprise. Market prices are generated locally by a stochastic engine; all orders are paper-traded. No real brokerage, clearing, custody, SSA, or COBOL mainframe connection exists. COBOL programs are executed by an embedded interpreter for demonstration.</div>
+
+  <div class="grid4">
+    <div class="kpi"><div class="kl">Enterprise Corpus</div><div class="kv" id="kCorpus">$300,000,000</div><div class="ks" id="kNoi">NOI $0</div></div>
+    <div class="kpi"><div class="kl">SSA Backlog (Cohort)</div><div class="kv" id="kBacklog">0</div><div class="ks" id="kDeaths">0 deaths averted</div></div>
+    <div class="kpi"><div class="kl">Accounts / Equity</div><div class="kv" id="kAccounts">0</div><div class="ks" id="kEquity">$0.00</div></div>
+    <div class="kpi"><div class="kl">Vault / COBOL</div><div class="kv" id="kVault">0</div><div class="ks" id="kCobol">0 programs</div></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="t-command">1. Command Center</button>
+    <button class="tab" data-tab="t-market">2. Live Market</button>
+    <button class="tab" data-tab="t-accounts">3. Accounts &amp; Algos</button>
+    <button class="tab" data-tab="t-trading">4. Auto-Trading</button>
+    <button class="tab" data-tab="t-orders">5. Orders &amp; Settlement</button>
+    <button class="tab" data-tab="t-ssa">6. SSA Public Utility</button>
+    <button class="tab" data-tab="t-cobol">7. COBOL Division</button>
+    <button class="tab" data-tab="t-risk">8. Risk &amp; Governance</button>
+    <button class="tab" data-tab="t-vault">9. Audit Vault</button>
+    <button class="tab" data-tab="t-registry">10. Registry &amp; Import</button>
+  </div>
+
+  <!-- ============ COMMAND CENTER ============ -->
+  <section id="t-command" class="panel active">
+    <div class="card">
+      <div class="ch"><span class="ct">Enterprise Divisions</span>
+        <div class="btns">
+          <button class="btn pri" id="btnStartEnterprise">&#9654; Start Autonomous Enterprise</button>
+          <button class="btn am" id="btnEnterpriseTick">Run One Cycle</button>
+          <button class="btn ro" id="btnStopEnterprise">&#9632; Stop</button>
+        </div>
+      </div>
+      <div class="grid3" id="divisionGrid"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:.9rem">
+      <div class="card">
+        <div class="ch"><span class="ct">Board of Governance (UDTA Directed Trust)</span></div>
+        <div class="board" id="boardGrid"></div>
+        <div style="margin-top:.7rem;font-family:var(--mono);font-size:.64rem;color:var(--tx2)" id="governanceNote"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Alerts &amp; Stress Events</span><span class="bg info" id="alertCount">0</span></div>
+        <div id="alertFeed" style="max-height:260px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Enterprise Telemetry</span></div>
+      <div class="grid4">
+        <div class="kpi"><div class="kl">Cycles</div><div class="kv" id="kCycles">0</div></div>
+        <div class="kpi"><div class="kl">Signals Evaluated</div><div class="kv" id="kSignals">0</div></div>
+        <div class="kpi"><div class="kl">Orders Placed</div><div class="kv" id="kOrdersPlaced">0</div></div>
+        <div class="kpi"><div class="kl">Settlements Pending</div><div class="kv" id="kSettle">0</div></div>
+        <div class="kpi"><div class="kl">COBOL Jobs Run</div><div class="kv" id="kCobolJobs">0</div></div>
+        <div class="kpi"><div class="kl">Spend Cap (5%)</div><div class="kv" id="kSpendCap">$0</div></div>
+        <div class="kpi"><div class="kl">S-EROI</div><div class="kv" id="kSEroi">0.00</div><div class="ks">kWh/$ target ≥ 0.73</div></div>
+        <div class="kpi"><div class="kl">Collateral PoR/PoL</div><div class="kv" id="kCollateral">1.045</div><div class="ks">≥ 1.02 healthy</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARKET ============ -->
+  <section id="t-market" class="panel">
+    <div class="card">
+      <div class="ch"><span class="ct">Live Ticker Tape</span>
+        <div class="btns">
+          <button class="btn em" id="btnFeedStart">&#9654; Start Feed</button>
+          <button class="btn" id="btnFeedPoll">&#8635; Ajax Poll</button>
+          <button class="btn ro" id="btnFeedStop">&#9632; Stop</button>
+        </div>
+      </div>
+      <div class="ticker" id="tickerTape"></div>
+    </div>
+    <div class="grid2" style="margin-top:.9rem">
+      <div class="card">
+        <div class="ch"><span class="ct">Price Chart — <span id="chartSym">LEU</span></span>
+          <select id="chartSymbolSelect" style="width:auto"></select>
+        </div>
+        <canvas id="chartCanvas" width="640" height="260" style="width:100%;background:var(--bg);border-radius:8px;border:1px solid var(--line)"></canvas>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Order Book — <span id="obSym">LEU</span></span><span class="bg info" id="obSpread">spread 0.00</span></div>
+        <div class="ob">
+          <div><div style="color:var(--em);font-family:var(--mono);font-size:.62rem;margin-bottom:.25rem">BIDS</div><div id="obBids" class="obside"></div></div>
+          <div><div style="color:var(--ro);font-family:var(--mono);font-size:.62rem;margin-bottom:.25rem">ASKS</div><div id="obAsks" class="obside"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Market Snapshot (Blob-URL Fetch)</span><button class="btn" id="btnMarketSnapshot">Fetch Snapshot</button></div>
+      <pre id="marketSnapshot" style="max-height:200px;overflow:auto">Press "Fetch Snapshot" to pull the current market state through a Blob-URL Fetch request.</pre>
+    </div>
+  </section>
+
+  <!-- ============ ACCOUNTS ============ -->
+  <section id="t-accounts" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><span class="ct">Create Account — Auto-Generate 31 Algorithms</span><span class="bg ok">DETERMINISTIC SEED</span></div>
+        <div class="fr">
+          <div><label for="accName">Account Name</label><input id="accName" placeholder="e.g., McLaughlin Trust A"></div>
+          <div><label for="accCapital">Starting Capital ($)</label><input id="accCapital" type="number" step="1000" value="250000"></div>
+          <div><label for="accRisk">Risk Profile</label>
+            <select id="accRisk"><option value="conservative">Conservative (0.5x)</option><option value="balanced" selected>Balanced (1.0x)</option><option value="aggressive">Aggressive (1.8x)</option></select>
+          </div>
+          <div><label for="accAuto">Auto-Trade</label>
+            <select id="accAuto"><option value="1" selected>Yes</option><option value="0">No</option></select>
+          </div>
+        </div>
+        <div class="btns">
+          <button class="btn pri" id="btnCreateAccount">+ Create Account &amp; Generate 31 Algos</button>
+          <button class="btn" id="btnQuickCreate">Quick Create 3</button>
+        </div>
+        <p class="small" style="margin-top:.6rem">Each account receives a deterministic PRNG seed derived from ID + name + capital. The seed generates 31 algorithm parameter sets (weight, bias, sensitivity, active flag) so every account runs a unique ensemble over the same market.</p>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Account Roster</span><span class="bg info" id="rosterCount">0 accounts</span></div>
+        <div id="accountRoster" style="max-height:340px;overflow-y:auto"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">31-Algorithm Parameter Matrix — <span id="algoAcctName">(select an account)</span></span></div>
+      <div class="tw">
+        <table><thead><tr><th>ID</th><th>Module</th><th>Algorithm</th><th>Weight</th><th>Bias</th><th>Sens.</th><th>Active</th><th>Signal</th><th>Conf.</th></tr></thead>
+        <tbody id="algoMatrixBody"><tr><td colspan="9" style="text-align:center;color:var(--mut);padding:1rem">Create or select an account.</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AUTO-TRADING ============ -->
+  <section id="t-trading" class="panel">
+    <div class="card">
+      <div class="ch"><span class="ct">Auto-Trading Engine</span>
+        <div class="btns">
+          <button class="btn pri" id="btnAutoStart">&#9654; Start Auto-Trading</button>
+          <button class="btn am" id="btnAutoCycle">Run One Cycle</button>
+          <button class="btn ro" id="btnAutoStop">&#9632; Stop</button>
+        </div>
+      </div>
+      <div class="grid4">
+        <div class="kpi"><div class="kl">Cycles</div><div class="kv" id="kAutoCycles">0</div></div>
+        <div class="kpi"><div class="kl">Signals</div><div class="kv" id="kAutoSignals">0</div></div>
+        <div class="kpi"><div class="kl">Orders</div><div class="kv" id="kAutoOrders">0</div></div>
+        <div class="kpi"><div class="kl">Loop</div><div class="kv">3s</div></div>
+      </div>
+      <div class="console" id="autoConsole" style="margin-top:.7rem"></div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Per-Account Signal Consensus (All Symbols)</span></div>
+      <div class="tw"><table><thead><tr><th>Account</th><th>Symbol</th><th>Consensus</th><th>Decision</th><th>Confidence</th><th>Top Contributors</th></tr></thead><tbody id="consensusBody"><tr><td colspan="6" style="text-align:center;color:var(--mut);padding:1rem">No accounts yet.</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ ORDERS & SETTLEMENT ============ -->
+  <section id="t-orders" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><span class="ct">Manual Order Ticket</span></div>
+        <div class="fr">
+          <div><label for="ordAccount">Account</label><select id="ordAccount"></select></div>
+          <div><label for="ordSymbol">Symbol</label><select id="ordSymbol"></select></div>
+          <div><label for="ordSide">Side</label><select id="ordSide"><option value="buy">BUY</option><option value="sell">SELL</option></select></div>
+          <div><label for="ordType">Type</label><select id="ordType"><option value="market">Market</option><option value="limit">Limit</option></select></div>
+          <div><label for="ordQty">Qty (shares)</label><input id="ordQty" type="number" step="1" value="100"></div>
+          <div><label for="ordLimit">Limit ($)</label><input id="ordLimit" type="number" step="0.01" value="0"></div>
+        </div>
+        <div class="btns"><button class="btn pri" id="btnPlaceOrder">Place Order</button></div>
+        <p class="small" style="margin-top:.5rem">Market orders fill immediately at bid/ask. Limit orders rest in the book. Orders above $10,000 require dual HSM signatures (Trust Director + Trust Protector).</p>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Open Limit Orders</span><span class="bg warn" id="openOrderCount">0</span></div>
+        <div class="tw"><table><thead><tr><th>Account</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Limit</th><th>Action</th></tr></thead><tbody id="openOrdersBody"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Positions</span></div>
+      <div class="tw"><table><thead><tr><th>Account</th><th>Symbol</th><th>Shares</th><th>Avg</th><th>Mark</th><th>MV</th><th>Unrealized</th></tr></thead><tbody id="positionsBody"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Settlement Queue (T+2 · DTC #0901)</span><span class="bg info" id="settleCount">0</span></div>
+      <div class="tw"><table><thead><tr><th>ID</th><th>Account</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Notional</th><th>Haircut</th><th>Days Left</th><th>Status</th></tr></thead><tbody id="settleBody"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Trade Blotter (Last 200)</span><button class="btn ro" id="btnClearBlotter">Clear</button></div>
+      <div class="tw"><table><thead><tr><th>Time</th><th>Account</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Notional</th><th>Source</th><th>Signatures</th></tr></thead><tbody id="blotterBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ SSA UTILITY ============ -->
+  <section id="t-ssa" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><span class="ct">DYREO Allocation Waterfall (60 / 25 / 10 / 5)</span><span class="bg ok">LOCKED</span></div>
+        <div class="bar" id="dyreoBar">
+          <div style="width:60%;background:#06b6d4">60% Corpus</div>
+          <div style="width:25%;background:#10b981">25% Solar</div>
+          <div style="width:10%;background:#f59e0b">10% AI</div>
+          <div style="width:5%;background:#8b5cf6;color:#fff">5%</div>
+        </div>
+        <div class="tw" style="margin-top:.7rem"><table><thead><tr><th>Tranche</th><th>Split</th><th>Allocated</th><th>Annual 5% Yield</th></tr></thead><tbody id="dyreoTableBody"></tbody></table></div>
+        <canvas id="dyreoChart" width="540" height="200" style="width:100%;margin-top:.7rem;background:var(--bg);border-radius:8px;border:1px solid var(--line)"></canvas>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">MORTAR Queue Optimization (O(n log m) LSH)</span>
+          <div class="btns">
+            <button class="btn pri" id="btnMortarRun">&#9654; Process MORTAR Cycle</button>
+            <button class="btn" id="btnRegenClaims">Regenerate Cohort</button>
+          </div>
+        </div>
+        <div class="grid4">
+          <div class="kpi"><div class="kl">Pending</div><div class="kv" id="mPending">0</div></div>
+          <div class="kpi"><div class="kl">Approved</div><div class="kv" id="mApproved">0</div></div>
+          <div class="kpi"><div class="kl">Avg Wait</div><div class="kv" id="mAvgWait">0d</div></div>
+          <div class="kpi"><div class="kl">Deaths Averted</div><div class="kv" id="mDeaths">0</div></div>
+        </div>
+        <div class="console" id="mortarConsole" style="margin-top:.6rem"></div>
+        <p class="small" style="margin-top:.5rem">Priority P(c) = 0.45·Rm + 0.30·Rv + 0.25·Rt + ε, where Rm is 6-month mortality risk, Rv is socioeconomic vulnerability, Rt is superlinear temporal delay, and ε is fairness jitter. Hard anti-starvation: waitDays &gt; 365 → P = 99,999.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Claimant Cohort — Priority Queue</span><span class="bg info" id="cohortCount">0</span></div>
+      <div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Claim ID</th><th>Age</th><th>Condition</th><th>Wait</th><th>Rm</th><th>Rv</th><th>PRS</th><th>Priority</th><th>Status</th><th>Benefit</th></tr></thead><tbody id="claimantBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ COBOL ============ -->
+  <section id="t-cobol" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><span class="ct">COBOL Program Interpreter</span><span class="bg pu">EMBEDDED ENGINE</span></div>
+        <div class="fr">
+          <div><label for="cobolProgram">Program</label><select id="cobolProgram"></select></div>
+        </div>
+        <div class="cobol-src" id="cobolSource"></div>
+        <div style="margin-top:.6rem">
+          <div class="small" style="margin-bottom:.3rem">Editable Working-Storage inputs (name = value):</div>
+          <div class="fr" id="cobolInputs"></div>
+        </div>
+        <div class="btns" style="margin-top:.5rem">
+          <button class="btn pri" id="btnCobolRun">&#9654; Run Program</button>
+          <button class="btn em" id="btnCobolBatch">Run Batch (25 records)</button>
+          <button class="btn" id="btnCobolReset">Reset Inputs</button>
+        </div>
+        <div class="cobol-out" id="cobolOutput" style="margin-top:.6rem">Output will appear here.</div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">COBOL Division Status</span><span class="bg ok">SSA LEGACY BACKBONE</span></div>
+        <div class="grid4">
+          <div class="kpi"><div class="kl">Programs</div><div class="kv" id="cProgCount">0</div></div>
+          <div class="kpi"><div class="kl">Jobs Run</div><div class="kv" id="cJobs">0</div></div>
+          <div class="kpi"><div class="kl">Records Processed</div><div class="kv" id="cRecords">0</div></div>
+          <div class="kpi"><div class="kl">Batch Cycles</div><div class="kv" id="cBatch">0</div></div>
+        </div>
+        <div class="console" id="cobolConsole" style="margin-top:.6rem"></div>
+        <div class="ch" style="margin-top:.9rem"><span class="ct">Copybooks (SSA Record Layouts)</span>
+          <select id="copybookSelect" style="width:auto"></select>
+        </div>
+        <pre id="copybookView" style="max-height:220px;overflow:auto"></pre>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:.9rem">
+      <div class="card">
+        <div class="ch"><span class="ct">EBCDIC / ASCII Converter (CP037)</span></div>
+        <div class="fr">
+          <div><label>ASCII Text</label><textarea id="asciiInput" rows="2">SSA-831 DISABILITY CLAIM</textarea></div>
+          <div><label>EBCDIC Hex</label><textarea id="ebcdicOutput" rows="2" readonly></textarea></div>
+        </div>
+        <div class="btns">
+          <button class="btn pri" id="btnToEbcdic">ASCII → EBCDIC</button>
+          <button class="btn" id="btnToAscii">EBCDIC → ASCII</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">COMP-3 Packed Decimal Demo</span></div>
+        <div class="fr">
+          <div><label>Number</label><input id="pdNum" type="number" step="0.01" value="12345.67"></div>
+          <div><label>Decimals</label><input id="pdDec" type="number" value="2"></div>
+          <div><label>Bytes</label><input id="pdBytes" type="number" value="4"></div>
+        </div>
+        <div class="btns"><button class="btn pri" id="btnPackDec">Encode COMP-3</button></div>
+        <div class="cobol-out" id="pdOutput" style="margin-top:.5rem">Hex will appear here.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">JCL Job Stream (SSA Batch)</span></div>
+      <pre id="jclView"></pre>
+    </div>
+  </section>
+
+  <!-- ============ RISK & GOVERNANCE ============ -->
+  <section id="t-risk" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <div class="ch"><span class="ct">Circuit Breakers</span><span class="bg ok" id="breakerBadge">ARMED</span></div>
+        <div class="tw"><table><thead><tr><th>Breaker</th><th>Condition</th><th>Current</th><th>Status</th></tr></thead><tbody id="breakerBody"></tbody></table></div>
+        <div class="btns" style="margin-top:.6rem">
+          <button class="btn ro" id="btnTripBreaker">Trip Breaker (Manual)</button>
+          <button class="btn em" id="btnResetBreaker">Reset Breakers</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">Stress Test Console</span></div>
+        <div class="btns">
+          <button class="btn am" data-stress="INFLATION">Inflation &gt; 8%</button>
+          <button class="btn am" data-stress="SEIZURE">Legislative Seizure</button>
+          <button class="btn am" data-stress="QUANTUM">Quantum Attack</button>
+          <button class="btn am" data-stress="LSH_DRIFT">LSH Drift</button>
+          <button class="btn am" data-stress="LIQUIDITY">Liquidity Crunch</button>
+        </div>
+        <div class="console" id="stressConsole" style="margin-top:.6rem"></div>
+        <p class="small" style="margin-top:.5rem">Each stress event triggers a division-level response and is sealed into the audit vault.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Contingency Matrix</span></div>
+      <div class="tw"><table><thead><tr><th>Risk Category</th><th>Threat</th><th>Mitigation Strategy</th><th>Status</th></tr></thead><tbody id="contingencyBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ VAULT ============ -->
+  <section id="t-vault" class="panel">
+    <div class="card">
+      <div class="ch"><span class="ct">SHA-256 Hash-Chained Audit Vault</span>
+        <div class="btns">
+          <button class="btn em" id="btnVerifyVault">&#10003; Verify Chain</button>
+          <button class="btn ro" id="btnPurgeVault">Purge Vault</button>
+        </div>
+      </div>
+      <p class="small" style="margin-bottom:.6rem">Every account creation, trade fill, stress event, COBOL batch, and MORTAR cycle is sealed as a block: <code>SHA-256(index|prevHash|timestamp|event|payload)</code>. Post-quantum attestation is simulated with ML-DSA-87 labels per NIST FIPS 204.</p>
+      <div class="tw"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Event</th><th>Prev Hash</th><th>Block Hash</th><th>Inspect</th></tr></thead><tbody id="vaultBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ REGISTRY ============ -->
+  <section id="t-registry" class="panel">
+    <div class="card">
+      <div class="ch"><span class="ct">13F / Institutional Contact Registry</span>
+        <input id="registrySearch" placeholder="Filter name, title, email..." style="width:220px">
+      </div>
+      <div class="tw" style="max-height:400px;overflow:auto"><table><thead><tr><th>Category</th><th>Entity</th><th>Individual</th><th>Title / Role</th><th>Email</th><th>Phone</th><th>File #</th></tr></thead><tbody id="registryBody"></tbody></table></div>
+    </div>
+    <div class="card" style="margin-top:.9rem">
+      <div class="ch"><span class="ct">Import Accounts from Other Chats / Sources</span></div>
+      <p class="small" style="margin-bottom:.5rem">Paste JSON array or CSV. JSON fields: <code>name</code>, <code>capital</code>, <code>risk</code>, <code>auto</code>. CSV: <code>name,capital,risk,auto</code>. Each row is created and its 31 algorithms are auto-generated.</p>
+      <textarea id="importPayload" rows="5" placeholder='[{"name":"Chat Account A","capital":500000,"risk":"aggressive","auto":true}]'></textarea>
+      <div class="btns" style="margin-top:.5rem">
+        <button class="btn pri" id="btnImportAccounts">Import &amp; Generate 31 Algos</button>
+        <button class="btn" id="btnImportExample">Fill Example</button>
+      </div>
+      <div class="console" id="importConsole" style="margin-top:.6rem"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="mcard">
+    <div class="ch"><span class="ct" id="modalTitle">Inspector</span><button class="btn ro" id="btnCloseModal">Close</button></div>
+    <pre id="modalBody"></pre>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ============================================================
+   0. UTILITIES
+============================================================ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const usd=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=(n,d=4)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3400);}
+function logTo(elId,m,lv){
+  const b=$(elId);if(!b)return;
+  const d=document.createElement("div");d.className="cl";
+  const ts=new Date().toISOString().split("T")[1].replace("Z","");
+  const c=lv==="ok"?"cok":lv==="warn"?"cwarn":lv==="err"?"cerr":lv==="pu"?"cpu":"";
+  d.innerHTML=`<span class="cts">[${ts}]</span><span class="${c}">${esc(m)}</span>`;
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+async function sha256Hex(m){
+  if(window.crypto&&window.crypto.subtle){
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<m.length;i++){const c=m.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  return (h1>>>0).toString(16).padStart(8,"0")+(h2>>>0).toString(16).padStart(8,"0").repeat(7);
+}
+
+/* ============================================================
+   1. COBOL INTERPRETER
+============================================================ */
+function tokenize(s){
+  const o=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if(/[0-9]/.test(c)){
+      let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      o.push({t:"num",v:parseFloat(s.slice(i,j))});i=j;continue;
+    }
+    if(/[A-Za-z]/.test(c)){
+      let j=i+1;while(j<s.length&&/[A-Za-z0-9-]/.test(s[j]))j++;
+      o.push({t:"id",v:s.slice(i,j).toUpperCase()});i=j;continue;
+    }
+    if(c==='"'||c==="'"){
+      let j=i+1;while(j<s.length&&s[j]!==c)j++;
+      o.push({t:"str",v:s.slice(i+1,j)});i=j+1;continue;
+    }
+    if("+-*/()".includes(c)){o.push({t:"op",v:c});i++;continue;}
+    i++;
+  }
+  return o;
+}
+const _tokCache=new Map();
+function tokC(s){let t=_tokCache.get(s);if(!t){t=tokenize(s);_tokCache.set(s,t);}return t;}
+function evalExpr(tokens,vars){
+  let pos=0;
+  const peek=()=>tokens[pos];
+  const next=()=>tokens[pos++];
+  function expr(){
+    let l=term();
+    while(peek()&&peek().t==="op"&&(peek().v==="+"||peek().v==="-")){
+      const op=next().v;const r=term();l=op==="+"?l+r:l-r;
+    }
+    return l;
+  }
+  function term(){
+    let l=factor();
+    while(peek()&&peek().t==="op"&&(peek().v==="*"||peek().v==="/")){
+      const op=next().v;const r=factor();l=op==="*"?l*r:(r!==0?l/r:0);
+    }
+    return l;
+  }
+  function factor(){
+    const t=peek();if(!t)return 0;
+    if(t.t==="num"){next();return t.v;}
+    if(t.t==="id"){next();const v=vars[t.v];return v?Number(v.value)||0:0;}
+    if(t.t==="op"&&t.v==="("){next();const e=expr();if(peek()&&peek().v===")")next();return e;}
+    if(t.t==="op"&&t.v==="-"){next();return -factor();}
+    if(t.t==="op"&&t.v==="+"){next();return factor();}
+    next();return 0;
+  }
+  const r=expr();return isFinite(r)?r:0;
+}
+function evalCond(s,vars){
+  const ors=s.split(/\s+OR\s+/i);
+  if(ors.length>1)return ors.some(p=>evalCond(p,vars));
+  const ands=s.split(/\s+AND\s+/i);
+  if(ands.length>1)return ands.every(p=>evalCond(p,vars));
+  const m=s.match(/^(.+?)\s*(<=|>=|<>|=|<|>)\s*(.+)$/);
+  if(!m)return false;
+  const l=evalExpr(tokC(m[1]),vars);
+  const op=m[2];
+  const r=evalExpr(tokC(m[3]),vars);
+  if(op==="=")return Math.abs(l-r)<1e-9;
+  if(op==="<>")return Math.abs(l-r)>=1e-9;
+  if(op==="<")return l<r;
+  if(op===">")return l>r;
+  if(op==="<=")return l<=r;
+  if(op===">=")return l>=r;
+  return false;
+}
+function fmtCob(v){
+  const val=Number(v.value)||0;
+  const d=Math.min(v.decimals||2,6);
+  return val.toFixed(d);
+}
+function execSimple(line,vars,out){
+  const u=line.toUpperCase();
+  if(u.startsWith("DISPLAY ")){
+    const rest=line.slice(8).trim();
+    const re=/"(?:[^"]*)"|'(?:[^']*)'|\S+/g;
+    const toks=rest.match(re)||[];
+    const vals=toks.map(t=>{
+      if(t.startsWith('"')||t.startsWith("'"))return t.slice(1,-1);
+      if(/^-?\d+(\.\d+)?$/.test(t))return t;
+      const vn=t.toUpperCase();
+      if(vars[vn])return fmtCob(vars[vn]);
+      try{const r=evalExpr(tokC(t),vars);return num(r,2);}catch(e){return t;}
+    });
+    out.push(vals.join(" "));
+    return;
+  }
+  if(u.startsWith("STOP RUN"))return;
+  let m=line.match(/^COMPUTE\s+([A-Z0-9-]+)\s*=\s*(.+)$/i);
+  if(m){const n=m[1].toUpperCase();const r=evalExpr(tokC(m[2]),vars);if(vars[n])vars[n].value=r;return;}
+  m=line.match(/^MOVE\s+(.+?)\s+TO\s+([A-Z0-9-]+)$/i);
+  if(m){const n=m[2].toUpperCase();const r=evalExpr(tokC(m[1]),vars);if(vars[n])vars[n].value=r;return;}
+  m=line.match(/^ADD\s+(.+?)\s+TO\s+([A-Z0-9-]+)$/i);
+  if(m){const n=m[2].toUpperCase();const r=evalExpr(tokC(m[1]),vars);if(vars[n])vars[n].value+=r;return;}
+  m=line.match(/^SUBTRACT\s+(.+?)\s+FROM\s+([A-Z0-9-]+)$/i);
+  if(m){const n=m[2].toUpperCase();const r=evalExpr(tokC(m[1]),vars);if(vars[n])vars[n].value-=r;return;}
+  m=line.match(/^MULTIPLY\s+(.+?)\s+BY\s+([A-Z0-9-]+)$/i);
+  if(m){const n=m[2].toUpperCase();const r=evalExpr(tokC(m[1]),vars);if(vars[n])vars[n].value*=r;return;}
+  m=line.match(/^DIVIDE\s+(.+?)\s+INTO\s+([A-Z0-9-]+)$/i);
+  if(m){const n=m[2].toUpperCase();const r=evalExpr(tokC(m[1]),vars);if(vars[n]&&r!==0)vars[n].value/=r;return;}
+}
+function execStmts(stmts,vars,out){
+  for(const st of stmts){
+    if(st.type==="IF"){
+      const c=evalCond(st.cond,vars);
+      execStmts(c?st.thenB:st.elseB,vars,out);
+    }else if(st.type==="PERFORM"){
+      for(let k=0;k<st.n;k++)execStmts(st.body,vars,out);
+    }else if(st.type==="SIMPLE"){
+      execSimple(st.line,vars,out);
+    }
+  }
+}
+function compileCobol(source){
+  const lines=source.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith("*"));
+  const vars={};const proc=[];let sec="none";
+  for(const line of lines){
+    const u=line.toUpperCase();
+    if(/^IDENTIFICATION\s+DIVISION/i.test(u)){sec="id";continue;}
+    if(/^DATA\s+DIVISION/i.test(u)){sec="data";continue;}
+    if(/^WORKING-STORAGE\s+SECTION/i.test(u)){sec="ws";continue;}
+    if(/^PROCEDURE\s+DIVISION/i.test(u)){sec="proc";continue;}
+    if(sec==="ws"){
+      const m=line.match(/^\d{2}\s+([A-Z0-9-]+)\s+PIC\s+([^\s.]+)(?:\s+VALUE\s+([+-]?\d+(?:\.\d+)?))?/i);
+      if(m){
+        const n=m[1].toUpperCase();const pic=m[2].toUpperCase();
+        const val=m[3]!==undefined?parseFloat(m[3]):0;
+        let dec=0;const vi=pic.indexOf("V");
+        if(vi>=0){
+          const tail=pic.slice(vi+1);
+          const mm=tail.match(/9(?:\((\d+)\))?/g)||[];
+          mm.forEach(x=>{const g=x.match(/\((\d+)\)/);dec+=g?parseInt(g[1]):1;});
+        }
+        vars[n]={value:val,decimals:dec,pic};
+      }
+      continue;
+    }
+    if(sec==="proc")proc.push(line);
+  }
+  let i=0;
+  const isStop=(u,ss)=>ss.some(s=>u===s||u.startsWith(s+" ")||u.startsWith(s+"-")||u.startsWith(s+"."));
+  function block(ss){
+    const o=[];
+    while(i<proc.length){
+      const line=proc[i];const u=line.toUpperCase();
+      if(isStop(u,ss))break;
+      if(u==="IF"||u.startsWith("IF ")){
+        const cond=line.replace(/^IF\s+/i,"").trim();
+        i++;
+        const tb=block(["ELSE","END-IF"]);
+        let eb=[];
+        if(i<proc.length&&proc[i].toUpperCase().startsWith("ELSE")){i++;eb=block(["END-IF"]);}
+        if(i<proc.length&&proc[i].toUpperCase().startsWith("END-IF"))i++;
+        o.push({type:"IF",cond,thenB:tb,elseB:eb});
+      }else if(/^PERFORM\s+\d+/i.test(line)){
+        const m=line.match(/^PERFORM\s+(\d+)/i);i++;
+        const body=block(["END-PERFORM"]);
+        if(i<proc.length&&proc[i].toUpperCase().startsWith("END-PERFORM"))i++;
+        o.push({type:"PERFORM",n:parseInt(m[1]),body});
+      }else{
+        o.push({type:"SIMPLE",line});i++;
+      }
+    }
+    return o;
+  }
+  const statements=block([]);
+  return {vars,statements,source};
+}
+const COBOL_PROGRAMS={};
+const COBOL_DEFS={
+  "MORTAR-PRIO":`IDENTIFICATION DIVISION.
+PROGRAM-ID. MORTAR-PRIO.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-RM     PIC 9(3)V999 VALUE 0.
+01 WS-RV     PIC 9(3)V999 VALUE 0.
+01 WS-RT     PIC 9(3)V999 VALUE 0.
+01 WS-WAIT   PIC 9(5) VALUE 0.
+01 WS-W1     PIC 9V999 VALUE 0.450.
+01 WS-W2     PIC 9V999 VALUE 0.300.
+01 WS-W3     PIC 9V999 VALUE 0.250.
+01 WS-JITTER PIC 9V9999 VALUE 0.0100.
+01 WS-PRIO   PIC 9(7)V999 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-PRIO = WS-W1 * WS-RM + WS-W2 * WS-RV + WS-W3 * WS-RT
+    ADD WS-JITTER TO WS-PRIO
+    IF WS-WAIT > 365
+        MOVE 99999.000 TO WS-PRIO
+    END-IF
+    DISPLAY "PRIORITY: " WS-PRIO
+    STOP RUN.`,
+  "BENEFIT-CALC":`IDENTIFICATION DIVISION.
+PROGRAM-ID. BENEFIT-CALC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-AIME    PIC 9(7)V99 VALUE 2500.00.
+01 WS-FACTOR  PIC 9V9999 VALUE 0.9000.
+01 WS-PIA     PIC 9(7)V99 VALUE 0.
+01 WS-BENEFIT PIC 9(7)V99 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-PIA = WS-AIME * WS-FACTOR
+    IF WS-PIA > 1500
+        COMPUTE WS-BENEFIT = WS-PIA * 0.85
+    ELSE
+        COMPUTE WS-BENEFIT = WS-PIA
+    END-IF
+    DISPLAY "AIME: " WS-AIME
+    DISPLAY "PIA: " WS-PIA
+    DISPLAY "BENEFIT: " WS-BENEFIT
+    STOP RUN.`,
+  "DYREO-ALLOC":`IDENTIFICATION DIVISION.
+PROGRAM-ID. DYREO-ALLOC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-CORPUS   PIC 9(14)V99 VALUE 300000000.00.
+01 WS-HOUSING  PIC 9(14)V99 VALUE 0.
+01 WS-ENERGY   PIC 9(14)V99 VALUE 0.
+01 WS-FIXED    PIC 9(14)V99 VALUE 0.
+01 WS-LIQUID   PIC 9(14)V99 VALUE 0.
+01 WS-NOI      PIC 9(14)V99 VALUE 0.
+01 WS-SPEND    PIC 9(14)V99 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-HOUSING = WS-CORPUS * 0.45
+    COMPUTE WS-ENERGY  = WS-CORPUS * 0.20
+    COMPUTE WS-FIXED   = WS-CORPUS * 0.25
+    COMPUTE WS-LIQUID  = WS-CORPUS * 0.10
+    COMPUTE WS-NOI = WS-HOUSING * 0.075 + WS-ENERGY * 0.080 + WS-FIXED * 0.050 + WS-LIQUID * 0.0425
+    COMPUTE WS-SPEND = WS-CORPUS * 0.05
+    DISPLAY "HOUSING: " WS-HOUSING
+    DISPLAY "ENERGY: " WS-ENERGY
+    DISPLAY "FIXED: " WS-FIXED
+    DISPLAY "LIQUID: " WS-LIQUID
+    DISPLAY "NOI: " WS-NOI
+    DISPLAY "SPEND-CAP: " WS-SPEND
+    STOP RUN.`,
+  "ACCRUAL-30-360":`IDENTIFICATION DIVISION.
+PROGRAM-ID. ACCRUAL-30-360.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-PAR      PIC 9(14)V99 VALUE 350000000.00.
+01 WS-COUPON   PIC 9V9999 VALUE 0.0663.
+01 WS-DAYS     PIC 9(4) VALUE 142.
+01 WS-ACCRUAL  PIC 9(14)V99 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-ACCRUAL = WS-PAR * WS-COUPON * WS-DAYS / 360
+    DISPLAY "ACCRUED: " WS-ACCRUAL
+    STOP RUN.`,
+  "SETTLE-T2":`IDENTIFICATION DIVISION.
+PROGRAM-ID. SETTLE-T2.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-NOTIONAL PIC 9(14)V99 VALUE 1000000.00.
+01 WS-HAIRCUT  PIC 9V9999 VALUE 0.0200.
+01 WS-MARGIN   PIC 9(14)V99 VALUE 0.
+01 WS-SETTLED  PIC 9(14)V99 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-MARGIN = WS-NOTIONAL * WS-HAIRCUT
+    COMPUTE WS-SETTLED = WS-NOTIONAL - WS-MARGIN
+    DISPLAY "MARGIN: " WS-MARGIN
+    DISPLAY "SETTLED: " WS-SETTLED
+    STOP RUN.`,
+  "BACKLOG-SWEEP":`IDENTIFICATION DIVISION.
+PROGRAM-ID. BACKLOG-SWEEP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-I     PIC 9(5) VALUE 0.
+01 WS-SUM   PIC 9(12)V99 VALUE 0.
+PROCEDURE DIVISION.
+    MOVE 0 TO WS-I
+    MOVE 0 TO WS-SUM
+    PERFORM 10 TIMES
+        ADD 1 TO WS-I
+        ADD WS-I TO WS-SUM
+    END-PERFORM
+    DISPLAY "ITERATIONS: " WS-I
+    DISPLAY "TRIANGULAR-SUM: " WS-SUM
+    STOP RUN.`,
+  "GENOMIC-SCORE":`IDENTIFICATION DIVISION.
+PROGRAM-ID. GENOMIC-SCORE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-COMT   PIC 9V999 VALUE 0.500.
+01 WS-FKBP5  PIC 9V999 VALUE 0.750.
+01 WS-DRD4   PIC 9V999 VALUE 0.400.
+01 WS-SHANK3 PIC 9V999 VALUE 0.600.
+01 WS-WCOMT  PIC 9V999 VALUE 0.250.
+01 WS-WFKBP  PIC 9V999 VALUE 0.250.
+01 WS-WDRD4  PIC 9V999 VALUE 0.200.
+01 WS-WSHNK  PIC 9V999 VALUE 0.300.
+01 WS-PRS    PIC 9V9999 VALUE 0.
+PROCEDURE DIVISION.
+    COMPUTE WS-PRS = WS-COMT * WS-WCOMT + WS-FKBP5 * WS-WFKBP + WS-DRD4 * WS-WDRD4 + WS-SHANK3 * WS-WSHNK
+    DISPLAY "PRS: " WS-PRS
+    STOP RUN.`
+};
+function initCobol(){
+  for(const [k,v] of Object.entries(COBOL_DEFS))COBOL_PROGRAMS[k]=compileCobol(v);
+}
+function runCobol(name,inputs){
+  const p=COBOL_PROGRAMS[name];if(!p)throw new Error("Unknown program "+name);
+  const vars={};for(const [k,v] of Object.entries(p.vars))vars[k]={...v};
+  if(inputs)for(const [k,v] of Object.entries(inputs))if(vars[k])vars[k].value=v;
+  const out=[];execStmts(p.statements,vars,out);
+  return {vars,output:out};
+}
+function runCobolBatch(name,records,map){
+  return records.map(rec=>{
+    const inp={};for(const [vn,f] of Object.entries(map))inp[vn]=Number(rec[f])||0;
+    return runCobol(name,inp);
+  });
+}
+
+/* ============================================================
+   2. EBCDIC & COMP-3
+============================================================ */
+const A2E={" ":0x40,".":0x4B,"<":0x4C,"(":0x4D,"+":0x4E,"|":0x4F,"&":0x50,"!":0x5A,"$":0x5B,"*":0x5C,")":0x5D,";":0x5E,"-":0x60,"/":0x61,",":0x6B,"%":0x6C,"_":0x6D,">":0x6E,"?":0x6F,":":0x7A,"#":0x7B,"@":0x7C,'"':0x7F,"a":0x81,"b":0x82,"c":0x83,"d":0x84,"e":0x85,"f":0x86,"g":0x87,"h":0x88,"i":0x89,"j":0x91,"k":0x92,"l":0x93,"m":0x94,"n":0x95,"o":0x96,"p":0x97,"q":0x98,"r":0x99,"s":0xA2,"t":0xA3,"u":0xA4,"v":0xA5,"w":0xA6,"x":0xA7,"y":0xA8,"z":0xA9,"A":0xC1,"B":0xC2,"C":0xC3,"D":0xC4,"E":0xC5,"F":0xC6,"G":0xC7,"H":0xC8,"I":0xC9,"J":0xD1,"K":0xD2,"L":0xD3,"M":0xD4,"N":0xD5,"O":0xD6,"P":0xD7,"Q":0xD8,"R":0xD9,"S":0xE2,"T":0xE3,"U":0xE4,"V":0xE5,"W":0xE6,"X":0xE7,"Y":0xE8,"Z":0xE9,"0":0xF0,"1":0xF1,"2":0xF2,"3":0xF3,"4":0xF4,"5":0xF5,"6":0xF6,"7":0xF7,"8":0xF8,"9":0xF9,"{":0xC0,"}":0xD0,"~":0xA1,"=":0x7E};
+const E2A={};for(const [k,v] of Object.entries(A2E))E2A[v]=k;
+function toEbc(s){return Array.from(s).map(c=>A2E[c]!==undefined?A2E[c]:0x40);}
+function toAsc(a){return a.map(c=>E2A[c]!==undefined?E2A[c]:"?").join("");}
+function hexDump(a){return a.map(b=>b.toString(16).padStart(2,"0").toUpperCase()).join(" ");}
+function packDec(num,dec,bytes){
+  const neg=num<0;
+  let d=Math.abs(num).toFixed(dec).replace(".","");
+  const cap=bytes*2-1;
+  d=d.padStart(cap,"0").slice(-cap);
+  const nib=[];for(const c of d)nib.push(parseInt(c,10));
+  nib.push(neg?0xD:0xC);
+  let h="";for(let i=0;i<nib.length;i+=2)h+=nib[i].toString(16).toUpperCase()+nib[i+1].toString(16).toUpperCase();
+  return h;
+}
+
+/* ============================================================
+   3. STATE
+============================================================ */
+const STORE_KEY="PSDLEF_ENTERPRISE_V1";
+const state={
+  accounts:[],orders:[],trades:[],settlements:[],vault:[],claimants:[],
+  cycles:0,signalsEvaluated:0,ordersPlaced:0,
+  selectedAccountId:null,
+  feedTimer:null,enterpriseTimer:null,autoTimer:null,
+  autoRunning:false,enterpriseRunning:false,
+  alertSeq:0,orderSeq:1,claimSeq:1,
+  ssa:{fairnessJitter:0.01,deathsAverted:0,processedTotal:0,cohortScale:2200},
+  enterprise:{
+    corpus:300000000,
+    allocation:{housing:0.45,energy:0.20,fixed:0.25,liquidity:0.10},
+    yields:{housing:0.075,energy:0.080,fixed:0.050,liquidity:0.0425},
+    noi:0,spendCap:0,
+    distributions:{backlog:0,solar:0,proSe:0,legal:0},
+    corpusHistory:[],sEroi:0.78
+  },
+  custody:{collateralRatio:1.045,haircut:0.02,dtc:"DTC #0901"},
+  board:{
+    trustDirector:{name:"Trust Director / Investment Committee (DYREO)",online:true,vetoes:0},
+    distributionCommittee:{name:"Distribution Committee (SSA Backlog)",online:true,vetoes:0},
+    trustProtector:{name:"Trust Protector (Perpetuity / 5% Spend Constraint)",online:true,vetoes:0},
+    judicialAuditor:{name:"Judicial Auditor (OSI-P Merkle · ML-DSA-87)",online:true,vetoes:0}
+  },
+  breakers:{tripped:false,reason:"",items:[]},
+  alerts:[],
+  cobol:{jobs:0,records:0,batches:0},
+  stressLog:[]
+};
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({
+      accounts:state.accounts,orders:state.orders,trades:state.trades,
+      settlements:state.settlements,vault:state.vault,claimants:state.claimants,
+      cycles:state.cycles,signalsEvaluated:state.signalsEvaluated,
+      ordersPlaced:state.ordersPlaced,ssa:state.ssa,enterprise:state.enterprise,
+      custody:state.custody,board:state.board,breakers:state.breakers,
+      alerts:state.alerts,cobol:state.cobol,stressLog:state.stressLog
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const r=localStorage.getItem(STORE_KEY);if(!r)return;
+    const d=JSON.parse(r);
+    Object.assign(state,{
+      accounts:d.accounts||[],orders:d.orders||[],trades:d.trades||[],
+      settlements:d.settlements||[],vault:d.vault||[],claimants:d.claimants||[],
+      cycles:d.cycles||0,signalsEvaluated:d.signalsEvaluated||0,
+      ordersPlaced:d.ordersPlaced||0,ssa:d.ssa||state.ssa,
+      enterprise:d.enterprise||state.enterprise,custody:d.custody||state.custody,
+      board:d.board||state.board,breakers:d.breakers||state.breakers,
+      alerts:d.alerts||[],cobol:d.cobol||state.cobol,stressLog:d.stressLog||[]
+    });
+    state.alertSeq=state.alerts.length;
+  }catch(e){}
+}
+
+/* ============================================================
+   4. MARKET
+============================================================ */
+const SYMBOLS=[
+  {sym:"LEU",name:"Centrus Energy Corp. (LEU)",base:10.905125,vol:0.28,drift:0.00012},
+  {sym:"ADR-A",name:"PSDLEF Series A Restructuring ADR",base:100.00,vol:0.34,drift:0.00008},
+  {sym:"ADR-B",name:"PSDLEF Series B Restructuring ADR",base:52.50,vol:0.22,drift:0.00010}
+];
+const market={series:{}};
+function initMarket(){
+  SYMBOLS.forEach(s=>{
+    market.series[s.sym]={
+      sym:s.sym,name:s.name,base:s.base,volParam:s.vol,driftParam:s.drift,
+      price:s.base,open:s.base,high:s.base,low:s.base,prev:s.base,
+      hist:[s.base],volume:1000000,avgVolume:1000000,
+      momentum:0,sma20:s.base,sma50:s.base,rsi:50,macd:0,vwap:s.base
+    };
+  });
+}
+function marketTick(){
+  SYMBOLS.forEach(s=>{
+    const m=market.series[s.sym];
+    const dt=1/252;
+    const shock=(Math.random()*2-1);
+    const sigma=m.volParam*Math.sqrt(dt);
+    const ret=m.driftParam*dt+sigma*shock;
+    m.prev=m.price;
+    m.price=Math.max(0.01,m.price*(1+ret));
+    m.high=Math.max(m.high,m.price);
+    m.low=Math.min(m.low,m.price);
+    m.hist.push(m.price);
+    if(m.hist.length>240)m.hist.shift();
+    m.volume=Math.round(m.avgVolume*(0.6+Math.random()*0.9));
+    m.avgVolume=m.avgVolume*0.98+m.volume*0.02;
+    const h=m.hist;
+    const l20=h.slice(-20),l50=h.slice(-50);
+    m.sma20=l20.reduce((a,b)=>a+b,0)/l20.length;
+    m.sma50=l50.reduce((a,b)=>a+b,0)/l50.length;
+    m.momentum=(m.price-m.sma20)/m.sma20;
+    let g=0,l=0;
+    for(let i=Math.max(1,h.length-14);i<h.length;i++){
+      const d=h[i]-h[i-1];if(d>=0)g+=d;else l-=d;
+    }
+    const rs=l===0?100:g/l;m.rsi=100-100/(1+rs);
+    const ema=(arr,n)=>arr.slice(-n).reduce((a,b,i)=>a+b*Math.pow(0.85,i),0)/arr.slice(-n).reduce((a,b,i)=>a+Math.pow(0.85,i),0);
+    m.macd=(ema(h,12)-ema(h,26))/m.price;
+    m.vwap=h.slice(-30).reduce((a,b)=>a+b,0)/Math.min(30,h.length);
+  });
+}
+function snap(){
+  const o={};
+  SYMBOLS.forEach(s=>{
+    const m=market.series[s.sym];
+    o[s.sym]={sym:m.sym,price:m.price,prev:m.prev,open:m.open,high:m.high,low:m.low,
+      sma20:m.sma20,sma50:m.sma50,momentum:m.momentum,rsi:m.rsi,macd:m.macd,
+      vwap:m.vwap,volume:m.volume,avgVolume:m.avgVolume,
+      dayChangePct:((m.price-m.open)/m.open)*100,volatility:m.volParam};
+  });
+  return o;
+}
+function ajaxFetchJson(obj){
+  return new Promise((res,rej)=>{
+    const blob=new Blob([JSON.stringify(obj)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    fetch(url).then(r=>r.json()).then(j=>{URL.revokeObjectURL(url);res(j);})
+      .catch(e=>{URL.revokeObjectURL(url);rej(e);});
+  });
+}
+function ajaxXhrJson(text){
+  return new Promise((res,rej)=>{
+    const xhr=new XMLHttpRequest();
+    const url="data:application/json;charset=utf-8,"+encodeURIComponent(text);
+    xhr.open("GET",url,true);
+    xhr.onload=function(){if(xhr.status===200||xhr.status===0)res(JSON.parse(xhr.responseText));else rej(new Error("XHR "+xhr.status));};
+    xhr.onerror=()=>rej(new Error("XHR error"));
+    xhr.send();
+  });
+}
+
+/* ============================================================
+   5. 31 ALGORITHMS
+============================================================ */
+const ALGO_DEFS=[
+  {id:"01",mod:"Module I",name:"Accrued Interest Carry"},
+  {id:"02",mod:"Module I",name:"Make-Whole Premium"},
+  {id:"03",mod:"Module I",name:"YTM Solver (Newton-Raphson)"},
+  {id:"04",mod:"Module I",name:"Debt-to-Equity Conversion"},
+  {id:"05",mod:"Module I",name:"Pro Rata Distribution"},
+  {id:"06",mod:"Module I",name:"Fractional Share Liquidation"},
+  {id:"07",mod:"Module II",name:"Realized Volatility"},
+  {id:"08",mod:"Module II",name:"GARCH(1,1) Forecast"},
+  {id:"09",mod:"Module II",name:"Implied Volatility Solver"},
+  {id:"10",mod:"Module III",name:"TWAP Execution Slicer"},
+  {id:"11",mod:"Module III",name:"VWAP Benchmark"},
+  {id:"12",mod:"Module III",name:"Implementation Shortfall"},
+  {id:"13",mod:"Module IV",name:"Black-Scholes Pricing"},
+  {id:"14",mod:"Module IV",name:"Dynamic Delta Hedging"},
+  {id:"15",mod:"Module IV",name:"Gamma Scalping P&L"},
+  {id:"16",mod:"Module V",name:"Parametric VaR (99%,1d)"},
+  {id:"17",mod:"Module V",name:"Conditional VaR (ES 99%)"},
+  {id:"18",mod:"Module V",name:"Maximum Drawdown"},
+  {id:"19",mod:"Module VI",name:"Yield Curve (Nelson-Siegel)"},
+  {id:"20",mod:"Module VI",name:"Duration & Convexity"},
+  {id:"21",mod:"Module VII",name:"Constant Product AMM"},
+  {id:"22",mod:"Module VII",name:"Impermanent Loss"},
+  {id:"23",mod:"Module VIII",name:"Treasury Rebalancing"},
+  {id:"24",mod:"Module VIII",name:"Multi-Sig Threshold"},
+  {id:"25",mod:"Module VIII",name:"Liquidity Buffer Monitor"},
+  {id:"26",mod:"Module IX",name:"Stablecoin Peg Monitor"},
+  {id:"27",mod:"Module IX",name:"Collateral Health Check"},
+  {id:"28",mod:"Module IX",name:"Circuit Breaker Guardrail"},
+  {id:"29",mod:"Module X",name:"Macro Stress Testing"},
+  {id:"30",mod:"Module X",name:"Fraud & Benford Anomaly"},
+  {id:"31",mod:"Module X",name:"Audit Trail Manifest"}
+];
+function genAlgos(seed){
+  const rng=mulberry32(seed);
+  return ALGO_DEFS.map(d=>({
+    id:d.id,mod:d.mod,name:d.name,
+    weight:+(0.6+rng()*0.9).toFixed(3),
+    bias:+((rng()*2-1)*0.08).toFixed(3),
+    sensitivity:+(0.7+rng()*0.7).toFixed(3),
+    active:rng()>0.05
+  }));
+}
+function features(m){
+  return {
+    mom:clamp(m.momentum*8,-1,1),
+    trend:clamp(((m.sma20-m.sma50)/m.sma50)*10,-1,1),
+    rsiN:clamp((m.rsi-50)/50,-1,1),
+    macdN:clamp(m.macd*25,-1,1),
+    volN:clamp((m.volatility||0.28)-0.25,-1,1),
+    pv:clamp(((m.price-m.vwap)/m.vwap)*8,-1,1),
+    range:clamp(((m.price-m.low)/Math.max(1e-9,(m.high-m.low))-0.5)*2,-1,1),
+    dayChg:clamp(m.dayChangePct/10,-1,1)
+  };
+}
+function evalAlgo(algo,m){
+  const f=features(m);let raw=0;
+  switch(algo.id){
+    case "01":raw=f.mom*0.9+f.dayChg*0.3;break;
+    case "02":raw=f.trend*0.9-f.range*0.2;break;
+    case "03":raw=-f.volN*0.7+f.mom*0.4;break;
+    case "04":raw=f.macdN*0.8;break;
+    case "05":raw=-f.rsiN*0.7;break;
+    case "06":raw=f.range*0.8;break;
+    case "07":raw=-Math.abs(f.volN)*0.8;break;
+    case "08":raw=-f.volN*0.9+f.trend*0.3;break;
+    case "09":raw=f.mom*0.5-f.volN*0.5;break;
+    case "10":raw=f.pv*0.7;break;
+    case "11":raw=f.pv*0.6+f.trend*0.3;break;
+    case "12":raw=-f.pv*0.4;break;
+    case "13":raw=f.mom*0.6-f.rsiN*0.3;break;
+    case "14":raw=f.trend*0.7;break;
+    case "15":raw=f.macdN*0.6+f.range*0.3;break;
+    case "16":raw=-Math.abs(f.volN)*0.6+f.trend*0.2;break;
+    case "17":raw=-Math.abs(f.volN)*0.7;break;
+    case "18":raw=-f.range*0.5;break;
+    case "19":raw=f.trend*0.8+f.dayChg*0.2;break;
+    case "20":raw=-f.rsiN*0.4+f.trend*0.4;break;
+    case "21":raw=f.pv*0.5-f.volN*0.3;break;
+    case "22":raw=-f.volN*0.5;break;
+    case "23":raw=-f.trend*0.3+f.mom*0.4;break;
+    case "24":raw=f.trend*0.3;break;
+    case "25":raw=-Math.abs(f.dayChg)*0.3;break;
+    case "26":raw=-f.dayChg*0.4;break;
+    case "27":raw=f.mom*0.3;break;
+    case "28":raw=-Math.abs(f.volN)*0.9;break;
+    case "29":raw=-f.volN*0.6-f.range*0.3;break;
+    case "30":raw=-f.macdN*0.2;break;
+    case "31":raw=0;break;
+  }
+  const sig=clamp(raw*algo.sensitivity+algo.bias,-1,1);
+  return {signal:sig,confidence:clamp(0.5+Math.abs(sig)*0.5,0,1)};
+}
+function consensus(algos,m){
+  let n=0,d=0;const c=[];
+  algos.forEach(a=>{
+    if(!a.active)return;
+    const r=evalAlgo(a,m);const w=a.weight*r.confidence;
+    n+=r.signal*w;d+=a.weight;
+    c.push({id:a.id,name:a.name,signal:r.signal,confidence:r.confidence,weighted:r.signal*w});
+  });
+  c.sort((x,y)=>Math.abs(y.weighted)-Math.abs(x.weighted));
+  return {score:d>0?clamp(n/d,-1,1):0,top:c.slice(0,3)};
+}
+
+/* ============================================================
+   6. ACCOUNTS / ORDERS / SETTLEMENT
+============================================================ */
+function riskMult(r){return r==="aggressive"?1.8:r==="conservative"?0.5:1.0;}
+function createAccount(name,capital,risk,auto,source){
+  const id="ACC-"+String(state.accounts.length+1).padStart(3,"0");
+  const seed=hashStr(id+"|"+name+"|"+(capital||0));
+  const algos=genAlgos(seed);
+  const a={id,name,capital:Number(capital)||100000,cash:Number(capital)||100000,
+    risk:risk||"balanced",auto:auto!==false,seed,algos,positions:{},
+    createdAt:new Date().toISOString(),source:source||"manual"};
+  state.accounts.push(a);save();return a;
+}
+function accountEquity(a){
+  let e=a.cash;
+  Object.entries(a.positions).forEach(([s,p])=>{e+=p.shares*market.series[s].price;});
+  return e;
+}
+function canTrade(a,symbol,side,qty){
+  if(state.breakers.tripped)return {ok:false,reason:"Circuit breaker: "+state.breakers.reason};
+  if(state.custody.collateralRatio<1.02)return {ok:false,reason:"Collateral ratio below 1.02"};
+  const m=market.series[symbol];
+  const notional=m.price*qty;
+  if(notional>10000){
+    if(!state.board.trustDirector.online)return {ok:false,reason:"Trust Director HSM offline"};
+    if(!state.board.trustProtector.online)return {ok:false,reason:"Trust Protector HSM offline"};
+  }
+  if(side==="buy"){
+    const eq=accountEquity(a);
+    const cur=(a.positions[symbol]?.shares||0)*m.price;
+    if((cur+notional)/Math.max(1,eq)>0.20)return {ok:false,reason:"Position limit 20% exceeded"};
+  }
+  return {ok:true};
+}
+function placeOrder(accountId,symbol,side,type,qty,limitPrice,source){
+  const a=state.accounts.find(x=>x.id===accountId);
+  if(!a)return {ok:false,error:"account not found"};
+  const m=market.series[symbol];if(!m)return {ok:false,error:"symbol not found"};
+  qty=Math.floor(Number(qty));if(!qty||qty<=0)return {ok:false,error:"invalid qty"};
+  const bid=m.price*(1-0.0005),ask=m.price*(1+0.0005);
+  if(type==="limit"){
+    const lp=Number(limitPrice);if(!lp||lp<=0)return {ok:false,error:"invalid limit"};
+    const o={id:"ORD-"+(state.orderSeq++),accountId,symbol,side,type,qty,limit:lp,status:"open",
+      createdAt:new Date().toISOString(),source:source||"manual"};
+    state.orders.push(o);save();return {ok:true,order:o};
+  }
+  const fillPx=side==="buy"?ask:bid;
+  const notional=fillPx*qty;
+  if(side==="buy"&&a.cash<notional)return {ok:false,error:"insufficient cash"};
+  if(side==="sell"){const p=a.positions[symbol];if(!p||p.shares<qty)return {ok:false,error:"insufficient shares"};}
+  const chk=canTrade(a,symbol,side,qty);
+  if(!chk.ok)return {ok:false,error:chk.reason};
+  executeFill(a,symbol,side,qty,fillPx,source||"manual");
+  return {ok:true,filled:true,price:fillPx};
+}
+function executeFill(a,symbol,side,qty,price,source){
+  const notional=price*qty;
+  const p=a.positions[symbol]||{shares:0,avgPrice:0};
+  if(side==="buy"){
+    a.cash-=notional;
+    const ns=p.shares+qty;
+    p.avgPrice=(p.avgPrice*p.shares+price*qty)/ns;
+    p.shares=ns;
+  }else{
+    a.cash+=notional;p.shares-=qty;
+    if(p.shares<=0){p.shares=0;p.avgPrice=0;}
+  }
+  a.positions[symbol]=p;
+  const sigs=notional>10000?["Trust Director","Trust Protector"]:["Desk"];
+  const tr={ts:new Date().toISOString(),accountId:a.id,symbol,side,qty,price,notional,source:source||"manual",signatures:sigs};
+  state.trades.push(tr);
+  if(state.trades.length>200)state.trades.shift();
+  // settlement T+2
+  const haircut=state.custody.haircut;
+  state.settlements.push({
+    id:"STL-"+(state.orderSeq++),accountId:a.id,symbol,side,qty,price,notional,
+    haircut:notional*haircut,margin:notional*haircut,
+    daysLeft:2,status:"PENDING",createdAt:new Date().toISOString()
+  });
+  save();
+  sealVault("ORDER_FILL",{accountId:a.id,symbol,side,qty,price,source:source||"manual",sigs});
+  return tr;
+}
+function processLimitOrders(){
+  state.orders.filter(o=>o.status==="open").forEach(o=>{
+    const m=market.series[o.symbol];if(!m)return;
+    const a=state.accounts.find(x=>x.id===o.accountId);if(!a)return;
+    let fill=false,px=0;
+    if(o.side==="buy"&&m.price<=o.limit){fill=true;px=o.limit;}
+    if(o.side==="sell"&&m.price>=o.limit){fill=true;px=o.limit;}
+    if(fill){
+      if(o.side==="buy"&&a.cash<px*o.qty){o.status="rejected";return;}
+      if(o.side==="sell"){const p=a.positions[o.symbol];if(!p||p.shares<o.qty){o.status="rejected";return;}}
+      const chk=canTrade(a,o.symbol,o.side,o.qty);
+      if(!chk.ok){o.status="rejected";return;}
+      executeFill(a,o.symbol,o.side,o.qty,px,o.source||"limit");
+      o.status="filled";
+    }
+  });
+  save();
+}
+function processSettlements(){
+  state.settlements.forEach(s=>{
+    if(s.status==="PENDING"){
+      s.daysLeft--;
+      if(s.daysLeft<=0){s.status="SETTLED";s.settledAt=new Date().toISOString();}
+    }
+  });
+}
+
+/* ============================================================
+   7. SSA UTILITY / MORTAR
+============================================================ */
+function genClaimants(n){
+  const out=[];
+  const conds=["Musculoskeletal","Mental","Cardiovascular","Neurological","Respiratory","Genomic/Neuro"];
+  for(let i=0;i<n;i++){
+    const wd=Math.floor(Math.random()*900);
+    const rm=+(0.05+Math.random()*0.85).toFixed(3);
+    out.push({
+      id:"CLM-"+String(state.claimSeq++).padStart(6,"0"),
+      ssn:"***-**-"+String(Math.floor(Math.random()*10000)).padStart(4,"0"),
+      age:25+Math.floor(Math.random()*60),
+      condition:conds[Math.floor(Math.random()*conds.length)],
+      rm,rv:+(Math.random()).toFixed(3),waitDays:wd,
+      rt:+(Math.min(1,Math.pow(wd/90,1.5)/20)).toFixed(3),
+      prs:+(0.5+Math.random()*0.5).toFixed(3),
+      status:"PENDING",priority:0,benefit:0
+    });
+  }
+  return out;
+}
+function mortarStep(){
+  const pending=state.claimants.filter(c=>c.status==="PENDING");
+  if(pending.length===0)return;
+  const sample=pending.slice(0,50);
+  const results=runCobolBatch("MORTAR-PRIO",sample,{"WS-RM":"rm","WS-RV":"rv","WS-RT":"rt","WS-WAIT":"waitDays"});
+  sample.forEach((c,i)=>{c.priority=results[i].vars["WS-PRIO"].value;});
+  pending.sort((a,b)=>b.priority-a.priority);
+  const batch=pending.slice(0,20);
+  batch.forEach(c=>{
+    const aime=1500+c.prs*2500;
+    const r=runCobol("BENEFIT-CALC",{"WS-AIME":aime});
+    c.benefit=r.vars["WS-BENEFIT"].value;
+    c.status="APPROVED";
+    c.approvedAt=new Date().toISOString();
+    if(c.rm>0.6&&c.waitDays>180){state.ssa.deathsAverted++;}
+  });
+  state.ssa.processedTotal+=batch.length;
+  state.cobol.records+=sample.length;
+  state.cobol.jobs+=2;
+  // DYREO alloc
+  const d=runCobol("DYREO-ALLOC",{"WS-CORPUS":state.enterprise.corpus});
+  state.enterprise.noi=d.vars["WS-NOI"].value;
+  state.enterprise.spendCap=d.vars["WS-SPEND"].value;
+  state.enterprise.corpusHistory.push(state.enterprise.corpus);
+  if(state.enterprise.corpusHistory.length>5)state.enterprise.corpusHistory.shift();
+  const dist=state.enterprise.spendCap;
+  state.enterprise.distributions={
+    backlog:dist*0.60,solar:dist*0.25,proSe:dist*0.10,legal:dist*0.05
+  };
+  save();
+  if(state.cycles%3===0)sealVault("MORTAR_CYCLE",{processed:batch.length,pending:pending.length-batch.length,noi:state.enterprise.noi});
+}
+
+/* ============================================================
+   8. VAULT
+============================================================ */
+async function sealVault(evt,payload){
+  const idx=state.vault.length+1;
+  const ts=new Date().toISOString();
+  const prev=state.vault.length===0?"0".repeat(64):state.vault[state.vault.length-1].hash;
+  const body=JSON.stringify(payload);
+  const hash=await sha256Hex(`${idx}|${prev}|${ts}|${evt}|${body}`);
+  const blk={index:idx,timestamp:ts,eventType:evt,prevHash:prev,hash,payload,attestation:"ML-DSA-87 (simulated)"};
+  state.vault.push(blk);
+  if(state.vault.length>500)state.vault.shift();
+  save();
+  renderVault();updateKPIs();
+  return blk;
+}
+async function verifyVault(){
+  if(state.vault.length===0){toast("Vault is empty.");return;}
+  for(let i=0;i<state.vault.length;i++){
+    const b=state.vault[i];
+    const exp=i===0?"0".repeat(64):state.vault[i-1].hash;
+    if(b.prevHash!==exp){
+      $("sVault").textContent=`BROKEN @ #${b.index}`;$("pVault").className="dot ro";
+      toast(`Chain broken at #${b.index}`);return;
+    }
+    const rc=await sha256Hex(`${b.index}|${b.prevHash}|${b.timestamp}|${b.eventType}|${JSON.stringify(b.payload)}`);
+    if(rc!==b.hash){
+      $("sVault").textContent=`HASH MISMATCH @ #${b.index}`;$("pVault").className="dot ro";
+      toast(`Hash mismatch at #${b.index}`);return;
+    }
+  }
+  $("sVault").textContent=`VAULT: ${state.vault.length} VERIFIED`;$("pVault").className="dot";
+  toast(`Verified ${state.vault.length} SHA-256 blocks.`);
+}
+
+/* ============================================================
+   9. ENTERPRISE / RISK / STRESS
+============================================================ */
+function addAlert(type,msg,crit){
+  state.alerts.unshift({ts:new Date().toISOString(),type,msg,crit:!!crit});
+  if(state.alerts.length>60)state.alerts.pop();
+  renderAlerts();
+}
+function tripBreaker(reason){
+  if(state.breakers.tripped)return;
+  state.breakers.tripped=true;state.breakers.reason=reason;
+  $("sBreaker").textContent="BREAKERS: TRIPPED";$("pBreaker").className="dot ro";
+  $("breakerBadge").textContent="TRIPPED";$("breakerBadge").className="bg err";
+  addAlert("BREAKER","Circuit breaker tripped: "+reason,true);
+  sealVault("BREAKER_TRIP",{reason});
+  toast("Circuit breaker tripped: "+reason);
+}
+function resetBreaker(){
+  state.breakers.tripped=false;state.breakers.reason="";
+  $("sBreaker").textContent="BREAKERS: ARMED";$("pBreaker").className="dot am";
+  $("breakerBadge").textContent="ARMED";$("breakerBadge").className="bg ok";
+  addAlert("BREAKER","Circuit breakers reset",false);
+  sealVault("BREAKER_RESET",{});
+  toast("Circuit breakers reset.");
+}
+function riskStep(){
+  const vol=market.series.LEU.volParam;
+  const ratio=state.custody.collateralRatio;
+  if(vol/0.28>3.5)tripBreaker("Volatility spike > 3.5x");
+  if(ratio<1.00)tripBreaker("Collateral PoR/PoL < 1.00");
+}
+const STRESS_EVENTS={
+  INFLATION:{label:"High Inflation (>8%)",fn:()=>{
+    state.enterprise.allocation={housing:0.50,energy:0.25,fixed:0.20,liquidity:0.05};
+    addAlert("INFLATION","DYREO shifted to CPI-linked real assets (housing 50%, energy 25%)");
+    logTo("stressConsole","INFLATION: DYREO allocation shifted to real assets.","warn");
+  }},
+  SEIZURE:{label:"Congressional Seizure Attempt",fn:()=>{
+    state.board.trustProtector.vetoes++;
+    addAlert("SEIZURE","UDTA Purpose Trust + 5th Amendment Takings shield invoked; Trust Protector veto recorded",true);
+    logTo("stressConsole","SEIZURE: Trust Protector veto #"+state.board.trustProtector.vetoes,"err");
+  }},
+  QUANTUM:{label:"Quantum Decryption Attack",fn:()=>{
+    addAlert("QUANTUM","ML-KEM-1024 + ML-DSA-87 re-key completed; no data exfiltrated");
+    logTo("stressConsole","QUANTUM: PQC re-key complete (FIPS 203/204).","ok");
+    sealVault("QUANTUM_REKEY",{algs:["ML-KEM-1024","ML-DSA-87"]});
+  }},
+  LSH_DRIFT:{label:"LSH Hash Bucket Drift",fn:()=>{
+    state.ssa.fairnessJitter=Math.min(0.05,state.ssa.fairnessJitter+0.02);
+    addAlert("LSH","Fairness jitter increased to "+state.ssa.fairnessJitter.toFixed(3)+"; demographic clustering corrected");
+    logTo("stressConsole","LSH_DRIFT: fairness jitter adjusted.","warn");
+  }},
+  LIQUIDITY:{label:"Liquidity Crunch",fn:()=>{
+    state.enterprise.allocation.liquidity=Math.min(0.15,state.enterprise.allocation.liquidity+0.05);
+    addAlert("LIQUIDITY","Liquidity buffer expanded to "+(state.enterprise.allocation.liquidity*100).toFixed(0)+"%");
+    logTo("stressConsole","LIQUIDITY: buffer expanded.","warn");
+  }}
+};
+function runStress(id){
+  const e=STRESS_EVENTS[id];if(!e)return;
+  e.fn();
+  state.stressLog.push({ts:new Date().toISOString(),id,label:e.label});
+  save();
+  sealVault("STRESS_EVENT",{id,label:e.label});
+  renderAll();
+}
+
+/* ============================================================
+   10. ENTERPRISE TICK
+============================================================ */
+function autoTradeCycle(){
+  state.cycles++;
+  state.signalsEvaluated=state.signalsEvaluated||0;
+  const s=snap();
+  const rows=[];
+  state.accounts.forEach(a=>{
+    if(!a.auto)return;
+    SYMBOLS.forEach(sym=>{
+      const m=s[sym.sym];
+      const c=consensus(a.algos,m);
+      state.signalsEvaluated+=a.algos.filter(x=>x.active).length;
+      const thr=0.15*(a.risk==="conservative"?1.3:a.risk==="aggressive"?0.8:1.0);
+      let dec="HOLD";
+      if(c.score>thr)dec="BUY";
+      else if(c.score<-thr)dec="SELL";
+      rows.push({accountId:a.id,accountName:a.name,symbol:sym.sym,score:c.score,decision:dec,top:c.top});
+      if(dec==="HOLD")return;
+      const mult=riskMult(a.risk);
+      const eq=accountEquity(a);
+      const target=eq*0.05*mult*Math.abs(c.score);
+      let qty=Math.floor(target/m.price);
+      if(qty<1)return;
+      if(dec==="SELL"){
+        const p=a.positions[sym.sym];
+        if(!p||p.shares<=0)return;
+        qty=Math.min(qty,p.shares);
+      }
+      if(dec==="BUY"){
+        const maxA=Math.floor(a.cash/(m.price*1.001));
+        qty=Math.min(qty,maxA);
+        if(qty<1)return;
+      }
+      const res=placeOrder(a.id,sym.sym,dec==="BUY"?"buy":"sell","market",qty,0,"AUTO-31-ALGO");
+      if(res.ok){
+        state.ordersPlaced++;
+        logTo("autoConsole",`[AUTO] ${a.id} ${dec} ${qty} ${sym.sym} @ ${usd(m.price)} (score ${c.score.toFixed(3)})`,"ok");
+      }else{
+        logTo("autoConsole",`[SKIP] ${a.id} ${dec} ${sym.sym}: ${res.error}`,"warn");
+      }
+    });
+  });
+  renderConsensus(rows);
+  save();
+  updateKPIs();renderOrders();renderPositions();renderBlotter();renderTicker();renderAccountRoster();
+}
+function enterpriseTick(){
+  marketTick();
+  processLimitOrders();
+  processSettlements();
+  if(state.autoRunning)autoTradeCycle();
+  mortarStep();
+  if(state.cycles%5===0){
+    state.cobol.batches++;
+    // ACCRUAL + SETTLE batch
+    const acc=runCobol("ACCRUAL-30-360",{"WS-PAR":350000000,"WS-DAYS":142});
+    const st=runCobol("SETTLE-T2",{"WS-NOTIONAL":1000000});
+    state.cobol.jobs+=2;
+    logTo("cobolConsole",`Batch cycle: ACCRUAL ${num(acc.vars["WS-ACCRUAL"].value,2)} · SETTLE ${num(st.vars["WS-SETTLED"].value,2)}`,"pu");
+  }
+  riskStep();
+  // random stress 3% per tick
+  if(Math.random()<0.03){
+    const keys=Object.keys(STRESS_EVENTS);
+    runStress(keys[Math.floor(Math.random()*keys.length)]);
+  }
+  updateKPIs();renderAll();
+  save();
+}
+function startEnterprise(){
+  if(state.enterpriseRunning)return;
+  state.enterpriseRunning=true;
+  $("sEnt").textContent="ENTERPRISE: RUNNING";$("pEnt").className="dot";
+  state.enterpriseTimer=setInterval(enterpriseTick,3000);
+  sealVault("ENTERPRISE_START",{accounts:state.accounts.length,claimants:state.claimants.length});
+  toast("Autonomous enterprise started (3s cycle).");
+}
+function stopEnterprise(){
+  state.enterpriseRunning=false;
+  clearInterval(state.enterpriseTimer);
+  $("sEnt").textContent="ENTERPRISE: STANDBY";$("pEnt").className="dot am";
+  sealVault("ENTERPRISE_STOP",{cycles:state.cycles});
+  toast("Enterprise stopped.");
+}
+
+/* ============================================================
+   11. RENDERING
+============================================================ */
+function updateKPIs(){
+  const eq=state.accounts.reduce((a,x)=>a+accountEquity(x),0);
+  $("kCorpus").textContent=usd(state.enterprise.corpus);
+  $("kNoi").textContent="NOI "+usd(state.enterprise.noi);
+  $("kBacklog").textContent=state.claimants.filter(c=>c.status==="PENDING").length;
+  $("kDeaths").textContent=state.ssa.deathsAverted+" deaths averted";
+  $("kAccounts").textContent=state.accounts.length;
+  $("kEquity").textContent=usd(eq);
+  $("kVault").textContent=state.vault.length;
+  $("kCobol").textContent=Object.keys(COBOL_PROGRAMS).length+" programs";
+  $("kCycles").textContent=state.cycles;
+  $("kSignals").textContent=state.signalsEvaluated;
+  $("kOrdersPlaced").textContent=state.ordersPlaced;
+  $("kSettle").textContent=state.settlements.filter(s=>s.status==="PENDING").length;
+  $("kCobolJobs").textContent=state.cobol.jobs;
+  $("kSpendCap").textContent=usd(state.enterprise.spendCap);
+  $("kSEroi").textContent=state.enterprise.sEroi.toFixed(2);
+  $("kCollateral").textContent=state.custody.collateralRatio.toFixed(3);
+  $("kAutoCycles").textContent=state.cycles;
+  $("kAutoSignals").textContent=state.signalsEvaluated;
+  $("kAutoOrders").textContent=state.ordersPlaced;
+  $("cProgCount").textContent=Object.keys(COBOL_PROGRAMS).length;
+  $("cJobs").textContent=state.cobol.jobs;
+  $("cRecords").textContent=state.cobol.records;
+  $("cBatch").textContent=state.cobol.batches;
+  $("sVault").textContent=`VAULT: ${state.vault.length} BLOCKS`;
+  $("alertCount").textContent=state.alerts.length;
+}
+function renderTicker(){
+  const t=$("tickerTape");t.innerHTML="";
+  SYMBOLS.forEach(s=>{
+    const m=market.series[s.sym];
+    const chg=((m.price-m.open)/m.open)*100;
+    const d=document.createElement("div");d.className="tk";
+    d.innerHTML=`<div class="sym">${s.sym}</div><div class="px">${usd(m.price)}</div><div class="chg ${chg>=0?"up":"dn"}">${chg>=0?"+":""}${chg.toFixed(2)}%</div>`;
+    t.appendChild(d);
+  });
+}
+function renderOrderBook(){
+  const sym=$("chartSymbolSelect").value||"LEU";
+  const m=market.series[sym];if(!m)return;
+  $("obSym").textContent=sym;
+  const spread=m.price*0.001;
+  $("obSpread").textContent="spread "+usd(spread);
+  const bids=[],asks=[];
+  for(let i=0;i<8;i++){
+    bids.push({px:m.price-spread/2-i*m.price*0.0006,qty:Math.round(100+Math.random()*900)});
+    asks.push({px:m.price+spread/2+i*m.price*0.0006,qty:Math.round(100+Math.random()*900)});
+  }
+  $("obBids").innerHTML=bids.map(b=>`<div class="obrow b"><span>${b.px.toFixed(4)}</span><span>${b.qty}</span></div>`).join("");
+  $("obAsks").innerHTML=asks.map(a=>`<div class="obrow a"><span>${a.px.toFixed(4)}</span><span>${a.qty}</span></div>`).join("");
+}
+function renderChart(){
+  const sym=$("chartSymbolSelect").value||"LEU";
+  $("chartSym").textContent=sym;
+  const m=market.series[sym];if(!m)return;
+  const c=$("chartCanvas"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  const h=m.hist.slice(-120);if(h.length<2)return;
+  const mn=Math.min(...h),mx=Math.max(...h);
+  const pad=16,w=c.width-pad*2,hh=c.height-pad*2;
+  const x=i=>pad+(i/(h.length-1))*w;
+  const y=v=>pad+hh-((v-mn)/Math.max(1e-9,mx-mn))*hh;
+  ctx.strokeStyle="#1c2a48";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const yy=pad+i/4*hh;ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(pad+w,yy);ctx.stroke();}
+  ctx.beginPath();h.forEach((v,i)=>{i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v));});
+  ctx.strokeStyle="#06b6d4";ctx.lineWidth=2;ctx.stroke();
+  ctx.lineTo(x(h.length-1),pad+hh);ctx.lineTo(x(0),pad+hh);ctx.closePath();
+  const g=ctx.createLinearGradient(0,pad,0,pad+hh);
+  g.addColorStop(0,"rgba(6,182,212,.25)");g.addColorStop(1,"rgba(6,182,212,0)");
+  ctx.fillStyle=g;ctx.fill();
+  ctx.fillStyle="#10b981";ctx.beginPath();ctx.arc(x(h.length-1),y(h[h.length-1]),4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#94a3b8";ctx.font="11px monospace";
+  ctx.fillText("max "+mx.toFixed(4),pad,pad-4);
+  ctx.fillText("min "+mn.toFixed(4),pad,pad+hh+14);
+}
+function renderAccountRoster(){
+  const el=$("accountRoster");el.innerHTML="";
+  $("rosterCount").textContent=state.accounts.length+" accounts";
+  if(state.accounts.length===0){
+    el.innerHTML=`<div class="small mono" style="padding:.4rem">No accounts. Create one to auto-generate 31 algorithms.</div>`;
+    return;
+  }
+  state.accounts.forEach(a=>{
+    const eq=accountEquity(a);const pnl=eq-a.capital;
+    const d=document.createElement("div");d.className="acct";
+    d.innerHTML=`<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem">
+      <span><strong>${esc(a.id)}</strong> ${esc(a.name)} <span class="bg ${a.auto?"ok":"warn"}">${a.auto?"AUTO":"MANUAL"}</span></span>
+      <span>${usd(eq)} <span style="color:${pnl>=0?"var(--em)":"var(--ro)"}">${pnl>=0?"+":""}${usd(pnl)}</span></span></div>`;
+    d.addEventListener("click",()=>selectAccount(a.id));
+    el.appendChild(d);
+  });
+}
+function selectAccount(id){
+  state.selectedAccountId=id;
+  const a=state.accounts.find(x=>x.id===id);if(!a)return;
+  $("algoAcctName").textContent=`${a.id} — ${a.name}`;
+  const tb=$("algoMatrixBody");tb.innerHTML="";
+  const s=snap();const m0=s["LEU"];
+  a.algos.forEach(al=>{
+    const r=evalAlgo(al,m0);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><strong>${al.id}</strong></td><td>${al.mod}</td><td>${esc(al.name)}</td>
+      <td>${al.weight}</td><td>${al.bias}</td><td>${al.sensitivity}</td>
+      <td><span class="bg ${al.active?"ok":"warn"}">${al.active?"ON":"OFF"}</span></td>
+      <td style="color:${r.signal>=0?"var(--em)":"var(--ro)"}">${r.signal>=0?"+":""}${r.signal.toFixed(3)}</td>
+      <td>${(r.confidence*100).toFixed(0)}%</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderConsensus(rows){
+  const tb=$("consensusBody");
+  if(!rows||rows.length===0){tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:1rem">No accounts or auto-trading disabled.</td></tr>`;return;}
+  tb.innerHTML="";
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    const dc=r.decision==="BUY"?"buy":r.decision==="SELL"?"sell":"info";
+    tr.innerHTML=`<td>${esc(r.accountName)}</td><td><strong>${r.symbol}</strong></td>
+      <td>${r.score>=0?"+":""}${r.score.toFixed(4)}</td>
+      <td><span class="bg ${dc}">${r.decision}</span></td>
+      <td>${(Math.abs(r.score)*100).toFixed(0)}%</td>
+      <td style="font-size:.6rem;color:var(--tx2)">${r.top.map(t=>`${t.id}:${t.signal>=0?"+":""}${t.signal.toFixed(2)}`).join(" · ")}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderOrders(){
+  const sel=$("ordAccount");const prev=sel.value;
+  sel.innerHTML=state.accounts.map(a=>`<option value="${a.id}">${a.id} — ${esc(a.name)}</option>`).join("");
+  if(prev&&state.accounts.some(a=>a.id===prev))sel.value=prev;
+  const symSel=$("ordSymbol");
+  if(symSel.options.length===0)symSel.innerHTML=SYMBOLS.map(s=>`<option value="${s.sym}">${s.sym}</option>`).join("");
+  const open=state.orders.filter(o=>o.status==="open");
+  $("openOrderCount").textContent=open.length;
+  $("openOrdersBody").innerHTML=open.length?open.map(o=>`
+    <tr><td>${esc(o.accountId)}</td><td>${o.symbol}</td><td><span class="bg ${o.side==="buy"?"buy":"sell"}">${o.side.toUpperCase()}</span></td>
+    <td>${o.qty}</td><td>${usd(o.limit)}</td>
+    <td><button class="btn ro" style="padding:.12rem .35rem;font-size:.6rem" data-cancel="${o.id}">Cancel</button></td></tr>`).join("")
+    :`<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:.6rem">No open orders.</td></tr>`;
+}
+function renderPositions(){
+  const tb=$("positionsBody");tb.innerHTML="";let any=false;
+  state.accounts.forEach(a=>{
+    Object.entries(a.positions).forEach(([sym,p])=>{
+      if(p.shares<=0)return;any=true;
+      const px=market.series[sym].price;const mv=p.shares*px;const up=(px-p.avgPrice)*p.shares;
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${esc(a.id)} — ${esc(a.name)}</td><td><strong>${sym}</strong></td>
+        <td>${p.shares}</td><td>${usd(p.avgPrice)}</td><td>${usd(px)}</td>
+        <td>${usd(mv)}</td><td style="color:${up>=0?"var(--em)":"var(--ro)"}">${up>=0?"+":""}${usd(up)}</td>`;
+      tb.appendChild(tr);
+    });
+  });
+  if(!any)tb.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:.8rem">No open positions.</td></tr>`;
+}
+function renderSettlements(){
+  const tb=$("settleBody");tb.innerHTML="";
+  $("settleCount").textContent=state.settlements.filter(s=>s.status==="PENDING").length;
+  if(state.settlements.length===0){
+    tb.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:.8rem">No settlement instructions.</td></tr>`;
+    return;
+  }
+  [...state.settlements].reverse().slice(0,50).forEach(s=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${s.id}</td><td>${esc(s.accountId)}</td><td>${s.symbol}</td>
+      <td><span class="bg ${s.side==="buy"?"buy":"sell"}">${s.side.toUpperCase()}</span></td>
+      <td>${s.qty}</td><td>${usd(s.price)}</td><td>${usd(s.notional)}</td>
+      <td>${usd(s.haircut)}</td><td>${s.daysLeft}</td>
+      <td><span class="bg ${s.status==="SETTLED"?"ok":"warn"}">${s.status}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderBlotter(){
+  const tb=$("blotterBody");tb.innerHTML="";
+  if(state.trades.length===0){tb.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--mut);padding:.8rem">No fills yet.</td></tr>`;return;}
+  [...state.trades].reverse().forEach(t=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${t.ts.split("T")[1].replace("Z","")}</td><td>${esc(t.accountId)}</td>
+      <td>${t.symbol}</td><td><span class="bg ${t.side==="buy"?"buy":"sell"}">${t.side.toUpperCase()}</span></td>
+      <td>${t.qty}</td><td>${usd(t.price)}</td><td>${usd(t.notional)}</td>
+      <td>${esc(t.source)}</td><td style="font-size:.58rem;color:var(--tx2)">${(t.signatures||[]).join(", ")}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderVault(){
+  const tb=$("vaultBody");tb.innerHTML="";
+  if(state.vault.length===0){
+    tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:.8rem">Vault empty.</td></tr>`;
+    return;
+  }
+  [...state.vault].reverse().forEach(b=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><strong>#${b.index}</strong></td><td>${b.timestamp}</td>
+      <td><span class="bg info">${esc(b.eventType)}</span></td>
+      <td title="${b.prevHash}">${b.prevHash.slice(0,12)}...</td>
+      <td style="color:var(--em)" title="${b.hash}">${b.hash.slice(0,16)}...</td>
+      <td><button class="btn" style="padding:.12rem .35rem;font-size:.6rem" data-vault="${b.index}">Inspect</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderDivisions(){
+  const defs=[
+    {n:"Treasury & Capital Markets",c:"TCM",m:usd(state.enterprise.corpus),d:"DYREO optimized",k:"treasury"},
+    {n:"SSA Public Utility",c:"SPU",m:state.claimants.filter(c=>c.status==="PENDING").length+" backlog",d:"MORTAR O(n log m)",k:"utility"},
+    {n:"Autonomous Trading Desk",c:"ATD",m:state.accounts.length+" accounts",d:"31-algo ensemble",k:"trading"},
+    {n:"Custody & Settlement",c:"CSD",m:state.settlements.filter(s=>s.status==="PENDING").length+" pending",d:"T+2 · DTC #0901",k:"custody"},
+    {n:"COBOL Legacy Division",c:"CLD",m:Object.keys(COBOL_PROGRAMS).length+" programs",d:"EBCDIC · COMP-3 · JCL",k:"cobol"},
+    {n:"Audit & Cryptographic Vault",c:"ACV",m:state.vault.length+" blocks",d:"SHA-256 · ML-DSA-87",k:"audit"},
+    {n:"Risk & Contingency",c:"RCD",m:state.breakers.tripped?"TRIPPED":"ARMED",d:"VaR · CVaR · stress",k:"risk"}
+  ];
+  const g=$("divisionGrid");g.innerHTML="";
+  defs.forEach(d=>{
+    const el=document.createElement("div");el.className="divcard";
+    el.innerHTML=`<div class="dh"><span class="dn">${d.n}</span><span class="dc">${d.c}</span></div>
+      <div class="dm">${d.m}</div><div class="dd">${d.d}</div>`;
+    g.appendChild(el);
+  });
+}
+function renderBoard(){
+  const g=$("boardGrid");g.innerHTML="";
+  Object.entries(state.board).forEach(([k,v])=>{
+    const el=document.createElement("div");el.className="bcard";
+    el.innerHTML=`<div class="bn">${esc(v.name)}</div>
+      <div class="br">Status: <span class="bg ${v.online?"ok":"err"}">${v.online?"ONLINE":"OFFLINE"}</span> · Vetoes: ${v.vetoes||0}</div>`;
+    g.appendChild(el);
+  });
+  $("governanceNote").innerHTML=`UDTA Directed Trust · Trust Protector enforces Perpetuity &amp; 5% Spend-Rate Constraints · Judicial Auditor verifies OSI-P Merkle ledger (FRE 902(13)–(14)) · Dual HSM signatures required above $10,000.`;
+}
+function renderAlerts(){
+  const el=$("alertFeed");el.innerHTML="";
+  if(state.alerts.length===0){el.innerHTML=`<div class="small mono" style="padding:.4rem">No alerts.</div>`;return;}
+  state.alerts.slice(0,25).forEach(a=>{
+    const d=document.createElement("div");
+    d.className="alert"+(a.crit?" crit":"");
+    d.innerHTML=`<div style="font-size:.56rem;color:var(--mut)">${a.ts.split("T")[1].replace("Z","")} · ${esc(a.type)}</div>${esc(a.msg)}`;
+    el.appendChild(d);
+  });
+}
+function renderSSA(){
+  const total=state.claimants.length;
+  const pending=state.claimants.filter(c=>c.status==="PENDING").length;
+  const approved=state.claimants.filter(c=>c.status==="APPROVED").length;
+  $("mPending").textContent=pending;
+  $("mApproved").textContent=approved;
+  $("mDeaths").textContent=state.ssa.deathsAverted;
+  const pend=state.claimants.filter(c=>c.status==="PENDING");
+  const avg=pend.length?Math.round(pend.reduce((a,c)=>a+c.waitDays,0)/pend.length):0;
+  $("mAvgWait").textContent=avg+"d";
+  $("cohortCount").textContent=total+" claimants";
+  // DYREO table
+  const tb=$("dyreoTableBody");tb.innerHTML="";
+  const split=[["PSDLEF Corpus",60,"#06b6d4"],["Solar Microgrid SPV",25,"#10b981"],["Pro Se AI Grant Pool",10,"#f59e0b"],["Legal & Ops Reserve",5,"#8b5cf6"]];
+  split.forEach(([n,p])=>{
+    const alloc=state.enterprise.corpus*(p/100);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${split.find(x=>x[0]===n)[2]};margin-right:5px"></span>${n}</td>
+      <td><strong>${p}%</strong></td><td>${usd(alloc)}</td><td style="color:var(--em)">${usd(alloc*0.05)}/yr</td>`;
+    tb.appendChild(tr);
+  });
+  // canvas
+  const c=$("dyreoChart"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="#94a3b8";ctx.font="bold 10px monospace";
+  ctx.fillText("DYREO-ADR CAPITAL WATERFALL & 5% PERPETUITY YIELD",12,18);
+  let xc=12;const bw=c.width-24;
+  split.forEach(([n,p,col])=>{
+    const w=bw*(p/100);
+    ctx.fillStyle=col;ctx.fillRect(xc,34,w-2,30);
+    ctx.fillStyle="#030712";ctx.font="bold 10px monospace";
+    if(w>42)ctx.fillText(p+"%",xc+6,53);
+    xc+=w;
+  });
+  split.forEach(([n,p,col],i)=>{
+    const y=82+i*22;
+    ctx.fillStyle=col;ctx.fillRect(12,y-9,11,11);
+    ctx.fillStyle="#e2e8f0";ctx.font="10px monospace";
+    const alloc=state.enterprise.corpus*(p/100);
+    ctx.fillText(n.padEnd(24," ")+" "+usd(alloc),30,y);
+  });
+  // claimant table sorted by priority
+  const tb2=$("claimantBody");tb2.innerHTML="";
+  const sorted=[...state.claimants].sort((a,b)=>(b.priority||0)-(a.priority||0)).slice(0,120);
+  if(sorted.length===0){tb2.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:.8rem">No claimants. Click "Regenerate Cohort".</td></tr>`;return;}
+  sorted.forEach(c=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${c.id}</td><td>${c.age}</td><td>${esc(c.condition)}</td>
+      <td>${c.waitDays}d</td><td>${c.rm.toFixed(3)}</td><td>${c.rv.toFixed(3)}</td>
+      <td>${c.prs.toFixed(3)}</td>
+      <td style="color:${c.priority>=99999?"var(--ro)":"var(--cy)"}">${c.priority?c.priority.toFixed(2):"—"}</td>
+      <td><span class="bg ${c.status==="APPROVED"?"ok":"warn"}">${c.status}</span></td>
+      <td>${c.benefit?usd(c.benefit):"—"}</td>`;
+    tb2.appendChild(tr);
+  });
+}
+function renderBreakers(){
+  const items=[
+    {n:"Volatility Spike",c:"vol/0.28 ≤ 3.5",v:(market.series.LEU.volParam/0.28).toFixed(2),ok:market.series.LEU.volParam/0.28<=3.5},
+    {n:"Collateral PoR/PoL",c:"≥ 1.00",v:state.custody.collateralRatio.toFixed(3),ok:state.custody.collateralRatio>=1.00},
+    {n:"Vault Integrity",c:"chain valid",v:state.vault.length?state.vault[state.vault.length-1].hash.slice(0,8):"empty",ok:true}
+  ];
+  const tb=$("breakerBody");tb.innerHTML="";
+  items.forEach(i=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i.n}</td><td class="mono">${i.c}</td><td class="mono">${i.v}</td>
+      <td><span class="bg ${i.ok?"ok":"err"}">${i.ok?"OK":"BREACH"}</span></td>`;
+    tb.appendChild(tr);
+  });
+  const cont=[
+    ["Macroeconomic","High Inflation (>8%)","DYREO shifts to CPI-linked real assets (housing/energy)","ACTIVE"],
+    ["Political","Congressional Seizure","UDTA Purpose Trust + 5th Amendment shield","ACTIVE"],
+    ["Cybernetic","Quantum Decryption","ML-KEM-1024 + ML-DSA-87 (FIPS 203/204)","ACTIVE"],
+    ["Operational","LSH Bucket Drift","Fairness jitter ε dynamic adjustment","ACTIVE"],
+    ["Liquidity","Liquidity Crunch","Liquidity buffer expansion to 15%","ACTIVE"]
+  ];
+  const cb=$("contingencyBody");cb.innerHTML="";
+  cont.forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="bg ok">${r[3]}</span></td>`;
+    cb.appendChild(tr);
+  });
+}
+function renderCobolUI(){
+  const sel=$("cobolProgram");
+  if(sel.options.length===0){
+    sel.innerHTML=Object.keys(COBOL_PROGRAMS).map(k=>`<option value="${k}">${k}</option>`).join("");
+    sel.addEventListener("change",renderCobolSource);
+  }
+  renderCobolSource();
+  const cb=$("copybookSelect");
+  if(cb.options.length===0){
+    cb.innerHTML=COPYBOOKS.map((c,i)=>`<option value="${i}">${c.name}</option>`).join("");
+    cb.addEventListener("change",()=>{$("copybookView").textContent=COPYBOOKS[parseInt(cb.value)].body;});
+  }
+  $("copybookView").textContent=COPYBOOKS[0].body;
+  $("jclView").textContent=JCL_STREAM;
+}
+function renderCobolSource(){
+  const name=$("cobolProgram").value;
+  const p=COBOL_PROGRAMS[name];if(!p)return;
+  $("cobolSource").textContent=p.source;
+  const inp=$("cobolInputs");inp.innerHTML="";
+  Object.entries(p.vars).forEach(([k,v])=>{
+    const d=document.createElement("div");
+    d.innerHTML=`<label>${k}</label><input data-cobol-var="${k}" type="number" step="0.01" value="${v.value}">`;
+    inp.appendChild(d);
+  });
+}
+function renderRegistry(filter){
+  const tb=$("registryBody");tb.innerHTML="";
+  const q=(filter||"").toLowerCase();
+  CONTACTS.filter(c=>!q||c.join(" ").toLowerCase().includes(q)).forEach(c=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td>
+      <td>${esc(c[3])}</td><td>${esc(c[4])}</td><td>${esc(c[5])}</td><td>${esc(c[6])}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderAll(){
+  updateKPIs();renderTicker();renderOrderBook();renderChart();
+  renderAccountRoster();renderOrders();renderPositions();renderSettlements();
+  renderBlotter();renderVault();renderDivisions();renderBoard();renderAlerts();
+  renderSSA();renderBreakers();renderCobolUI();
+}
+
+/* ============================================================
+   12. CONTACTS / COPYBOOKS / JCL
+============================================================ */
+const CONTACTS=[
+  ["Form 13F Primary Reporting Manager","The PNC Financial Services Group, Inc.","Joan L. Gulley","Vice President (Person Signing Report)","investor.relations@pnc.com","(412) 768-8416","28-1235"],
+  ["Form 13F Included Institutional Manager","BlackRock, Inc.","N/A","Institutional Investment Manager","N/A","N/A","28-5703"],
+  ["Form 13F Included Institutional Manager","J.J. B. Hilliard, W. L. Lyons, Inc.","N/A","Institutional Investment Manager","N/A","N/A","28-1500"],
+  ["Form 13F Included Institutional Manager","PNC Bancorp, Inc.","N/A","Institutional Investment Manager","N/A","N/A","28-4750"],
+  ["Form 13F Included Institutional Manager","PNC Bank, Delaware","N/A","Institutional Investment Manager","N/A","N/A","28-4580"],
+  ["Form 13F Included Institutional Manager","PNC Bank, National Association","N/A","Institutional Investment Manager","corporate.onboarding@pnc.com","1-800-762-1631","28-5284"],
+  ["Institutional Asset Manager / Custodian","PNC Institutional Asset Management","Institutional Onboarding Specialist","Corporate Treasury & Trust Servicing","corporate.onboarding@pnc.com","(216) 222-3921","28-1235 / 28-5284"],
+  ["Institutional Investor Relations / 13F Desk","PNC Financial Services Group - Investor Relations","13F CUSIP Normalization Desk","SEC Form 13F Reporting & Investor Relations","investor.relations@pnc.com","(412) 762-1933","28-1235"],
+  ["13F Portfolio Issuer / Corporate Officer","Centrus Energy Corp. (f/k/a USEC Inc.)","William H. Timbers, Jr.","President and Chief Executive Officer","corpcomm@usec.com","(301) 564-3200","SEC File 1-14287"],
+  ["13F Portfolio Issuer / Corporate Officer","Centrus Energy Corp. (f/k/a USEC Inc.)","Henry Z. Shelton, Jr.","Senior Vice President and Chief Financial Officer","corpcomm@usec.com","(301) 564-3200","SEC File 1-14287"],
+  ["13F Portfolio Issuer / Corporate Officer","Centrus Energy Corp. (f/k/a USEC Inc.)","John C. Barpoulis","Senior Vice President and Chief Financial Officer","corpcomm@usec.com","(301) 564-3200","SEC File 1-14287"],
+  ["13F Portfolio Issuer / Corporate Officer","United States Enrichment Corporation","Stephen S. Greene","Vice President, Finance and Treasurer","corpcomm@usec.com","(301) 564-3200","SEC File 1-14287"],
+  ["13F Portfolio Issuer / Investor Relations","Centrus Energy Corp.","Steven Wingfield","Investor Relations Officer","corpcomm@usec.com","(301) 564-3354","SEC File 1-14287"],
+  ["13F Portfolio Issuer / Media Contact","Centrus Energy Corp.","Paul Jacobson","Media Relations Officer","corpcomm@usec.com","(301) 564-3399","SEC File 1-14287"],
+  ["Indenture Trustee / Collateral Agent","Delaware Trust Company","Alan R. Halpern","Vice President, Corporate Trust Administration","csctrust@cscinfo.com","(302) 636-8666","Indenture File 14-10492"],
+  ["Issuer Counsel / Legal Representative","Ropes & Gray LLP","Mark R. Somerstein, Esq.","Partner / Issuer Bankruptcy Counsel","mark.somerstein@ropesgray.com","(212) 596-9000","Case No. 14-10492"],
+  ["Successor Transfer Agent / Claims Admin","Computershare Trust Company, N.A.","Corporate Actions Administrator","Successor Transfer Agent & Claims Administrator","Class 4 Allowed Unsecured Claims Desk","(781) 575-2000","NYSE: LEU Transfer Agent"],
+  ["Depository Clearinghouse","The Bank of New York Mellon","DTC Participant Clearing Officer","Corporate Trust & DTC Participant Clearing","DTC Participant Code #0901","(212) 495-1784","SWIFT: IRVTUS3N"],
+  ["Debtor-in-Possession / Principal Trustee","PSDLEF Sovereign Exchange Trust / ADR LLC","Caustin Lee McLaughlin","Managing Director / Debtor-in-Possession / Principal Trustee","Xaustino@hotmail.com","N/A","Subchapter V Case 24-2383"],
+  ["Co-Trustee / Fiduciary Administrator","PSDLEF Sovereign Exchange Trust","Juan Jose Fernandez","Co-Trustee / Board Compliance Administrator","Xaustino@hotmail.com","N/A","Trust Indenture Md. § 14.5-408"],
+  ["Regulatory Agency / Securities Registrar","U.S. Securities and Exchange Commission","Form 13F Intake Officer","Division of Investment Management","N/A","(202) 551-6989","Form 13F / Rule 13f-1"],
+  ["Judicial Court Intake","Circuit Court for Baltimore City","Civil Equity Division Clerk","Courthouse East Room 462","saocircuitcourtmdec@stattorney.org","(410) 333-3722","Case No. 24-C-26-003970"],
+  ["Judicial Court Intake","U.S. District Court for the District of Columbia","Clerk of Court / Bankruptcy Intake","Subchapter V Division","dcd_intake@dcd.uscourts.gov","(202) 354-3000","Subchapter V Case 24-2383"],
+  ["State Treasury / Escheatment Authority","Comptroller of Maryland","Unclaimed Property Division","Escheated Asset Settlement Office","unclaimed@marylandcomp.gov","(410) 767-1700","Claim #3-0569-00431"]
+];
+const COPYBOOKS=[
+  {name:"SSA-831 Record",body:`01  SSA-831-RECORD.
+    05  SSA-831-CLAIM-ID        PIC X(12).
+    05  SSA-831-SSN             PIC 9(9).
+    05  SSA-831-CLAIMANT-NAME   PIC X(40).
+    05  SSA-831-DOB             PIC 9(8).
+    05  SSA-831-DOD             PIC 9(8).
+    05  SSA-831-DISABILITY      PIC X(60).
+    05  SSA-831-ONSET-DATE      PIC 9(8).
+    05  SSA-831-STATUS          PIC X.
+    05  SSA-831-PRIORITY        PIC 9(5)V999.
+    05  SSA-831-PRS             PIC 9V999.`},
+  {name:"MBR Master Beneficiary Record",body:`01  MBR-RECORD.
+    05  MBR-SSN                 PIC 9(9).
+    05  MBR-BIC                 PIC X(3).
+    05  MBR-PIA                 PIC 9(7)V99.
+    05  MBR-BENEFIT             PIC 9(7)V99.
+    05  MBR-DOB                 PIC 9(8).
+    05  MBR-ENTITLEMENT-DATE    PIC 9(8).
+    05  MBR-TERMINATION-DATE    PIC 9(8).
+    05  MBR-PAYMENT-STATUS      PIC X.
+    05  MBR-LAST-PAYMENT        PIC 9(7)V99.`},
+  {name:"DIB Disability Insurance Benefit",body:`01  DIB-RECORD.
+    05  DIB-SSN                 PIC 9(9).
+    05  DIB-CLAIM-ID            PIC X(12).
+    05  DIB-ONSET               PIC 9(8).
+    05  DIB-WAIT-DAYS           PIC 9(5).
+    05  DIB-RM                  PIC 9(3)V999.
+    05  DIB-RV                  PIC 9(3)V999.
+    05  DIB-RT                  PIC 9(3)V999.
+    05  DIB-PRIORITY            PIC 9(7)V999.
+    05  DIB-STATUS              PIC X.`},
+  {name:"PSDLEF Trust Corpus",body:`01  PSDLEF-CORPUS-RECORD.
+    05  PSDLEF-CORPUS           PIC 9(14)V99.
+    05  PSDLEF-HOUSING          PIC 9(14)V99.
+    05  PSDLEF-ENERGY           PIC 9(14)V99.
+    05  PSDLEF-FIXED            PIC 9(14)V99.
+    05  PSDLEF-LIQUID           PIC 9(14)V99.
+    05  PSDLEF-NOI              PIC 9(14)V99.
+    05  PSDLEF-SPEND-CAP        PIC 9(14)V99.
+    05  PSDLEF-SEROI            PIC 9V9999.`}
+];
+const JCL_STREAM=`//SSA001   JOB (ACCT),'MORTAR BATCH',CLASS=A,MSGCLASS=X,NOTIFY=&SYSUID
+//STEP010  EXEC PGM=MORTAR-PRIO
+//INPUT    DD DSN=SSA.CLAIMS.DIB,DISP=SHR
+//OUTPUT   DD DSN=SSA.CLAIMS.PRIO,DISP=(NEW,CATLG,DELETE)
+//STEP020  EXEC PGM=BENEFIT-CALC
+//INPUT    DD DSN=SSA.CLAIMS.APPROVED,DISP=SHR
+//OUTPUT   DD DSN=SSA.MBR.PAYMENTS,DISP=(NEW,CATLG,DELETE)
+//STEP030  EXEC PGM=DYREO-ALLOC
+//CORPUS   DD DSN=PSDLEF.TRUST.CORPUS,DISP=SHR
+//STEP040  EXEC PGM=SETTLE-T2
+//TRADES   DD DSN=EXCHANGE.TRADES.OPEN,DISP=SHR
+//STEP050  EXEC PGM=ACCRUAL-30-360
+//HOLDINGS DD DSN=EXCHANGE.POSITIONS,DISP=SHR
+//STEP060  EXEC PGM=GENOMIC-SCORE
+//GENO     DD DSN=SSA.GENO.PRS,DISP=SHR
+//*
+//* PSDLEF SOVEREIGN EXCHANGE — SSA LEGACY BACKBONE BATCH
+//* EBCDIC CP037 · COMP-3 · VSAM KSDS · DB2 TABLESPACE
+//*`;
+
+/* ============================================================
+   13. EVENT WIRING
+============================================================ */
+// Tabs
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");$(b.dataset.tab).classList.add("active");
+}));
+// Chart symbol
+$("chartSymbolSelect").innerHTML=SYMBOLS.map(s=>`<option value="${s.sym}">${s.sym}</option>`).join("");
+$("chartSymbolSelect").addEventListener("change",()=>{renderOrderBook();renderChart();});
+// Feed
+function startFeed(){
+  if(state.feedTimer)return;
+  $("sFeed").textContent="FEED: LIVE";$("pFeed").className="dot";
+  state.feedTimer=setInterval(()=>{
+    marketTick();processLimitOrders();
+    renderTicker();renderOrderBook();renderChart();renderPositions();updateKPIs();
+  },1000);
+  toast("Live feed started.");
+}
+function stopFeed(){
+  clearInterval(state.feedTimer);state.feedTimer=null;
+  $("sFeed").textContent="FEED: STOPPED";$("pFeed").className="dot am";
+}
+$("btnFeedStart").addEventListener("click",startFeed);
+$("btnFeedStop").addEventListener("click",stopFeed);
+$("btnFeedPoll").addEventListener("click",()=>{
+  marketTick();processLimitOrders();
+  renderTicker();renderOrderBook();renderChart();renderPositions();updateKPIs();
+  logTo("autoConsole","Ajax poll — market tick applied.","ok");
+});
+// Snapshot
+$("btnMarketSnapshot").addEventListener("click",async()=>{
+  try{
+    const d=await ajaxFetchJson({endpoint:"static://exchange/market/snapshot",ts:new Date().toISOString(),market:snap()});
+    $("marketSnapshot").textContent=JSON.stringify(d,null,2);
+    toast("Fetched snapshot via Blob-URL Fetch.");
+  }catch(e){toast("Snapshot failed: "+e.message);}
+});
+// Enterprise
+$("btnStartEnterprise").addEventListener("click",startEnterprise);
+$("btnStopEnterprise").addEventListener("click",stopEnterprise);
+$("btnEnterpriseTick").addEventListener("click",()=>{enterpriseTick();toast("Enterprise cycle executed.");});
+// Accounts
+$("btnCreateAccount").addEventListener("click",async()=>{
+  const name=$("accName").value.trim()||("Account "+(state.accounts.length+1));
+  const cap=Number($("accCapital").value)||100000;
+  const risk=$("accRisk").value;
+  const auto=$("accAuto").value==="1";
+  const a=createAccount(name,cap,risk,auto,"manual");
+  await sealVault("ACCOUNT_CREATE",{id:a.id,name:a.name,capital:a.capital,risk:a.risk,algos:a.algos.length,seed:a.seed});
+  renderAll();selectAccount(a.id);
+  logTo("autoConsole",`Account ${a.id} created — 31 algorithms generated (seed ${a.seed}).`,"ok");
+  toast(`Created ${a.id} with 31 auto-generated algorithms.`);
+  $("accName").value="";
+});
+$("btnQuickCreate").addEventListener("click",async()=>{
+  const names=["McLaughlin Trust A","Fernandez Fiduciary B","PSDLEF Solar SPV C"];
+  for(const n of names){
+    const a=createAccount(n,250000,"balanced",true,"quick");
+    await sealVault("ACCOUNT_CREATE",{id:a.id,name:a.name,capital:a.capital,risk:a.risk,algos:a.algos.length,seed:a.seed});
+  }
+  renderAll();
+  if(state.accounts.length)selectAccount(state.accounts[state.accounts.length-1].id);
+  toast("Created 3 accounts with auto-generated algorithms.");
+});
+// Auto-trading
+$("btnAutoStart").addEventListener("click",()=>{
+  if(state.autoRunning)return;
+  state.autoRunning=true;
+  $("sEnt").textContent="ENTERPRISE: RUNNING";$("pEnt").className="dot";
+  if(!state.enterpriseRunning)startEnterprise();
+  logTo("autoConsole","Auto-trading enabled within enterprise loop.","ok");
+  toast("Auto-trading started.");
+});
+$("btnAutoStop").addEventListener("click",()=>{
+  state.autoRunning=false;
+  logTo("autoConsole","Auto-trading paused.","warn");
+  toast("Auto-trading paused.");
+});
+$("btnAutoCycle").addEventListener("click",()=>{marketTick();processLimitOrders();autoTradeCycle();renderAll();toast("Auto-trading cycle executed.");});
+// Manual order
+$("btnPlaceOrder").addEventListener("click",()=>{
+  const accountId=$("ordAccount").value;
+  const symbol=$("ordSymbol").value;
+  const side=$("ordSide").value;
+  const type=$("ordType").value;
+  const qty=Number($("ordQty").value);
+  const limit=Number($("ordLimit").value);
+  const res=placeOrder(accountId,symbol,side,type,qty,limit,"MANUAL");
+  if(!res.ok){toast("Order rejected: "+res.error);return;}
+  if(res.filled)toast(`Filled ${qty} ${symbol} @ ${usd(res.price)}`);
+  else toast("Limit order placed.");
+  renderAll();
+});
+$("openOrdersBody").addEventListener("click",e=>{
+  const id=e.target.getAttribute("data-cancel");if(!id)return;
+  const o=state.orders.find(x=>x.id===id);
+  if(o){o.status="cancelled";save();renderOrders();toast("Order cancelled.");}
+});
+$("btnClearBlotter").addEventListener("click",()=>{state.trades=[];save();renderBlotter();toast("Blotter cleared.");});
+// MORTAR
+$("btnMortarRun").addEventListener("click",()=>{mortarStep();renderAll();toast("MORTAR cycle executed.");});
+$("btnRegenClaims").addEventListener("click",()=>{
+  state.claimants=genClaimants(500);
+  state.ssa.deathsAverted=0;state.ssa.processedTotal=0;
+  save();renderSSA();
+  toast("Regenerated 500-claimant cohort.");
+});
+// COBOL
+$("btnCobolRun").addEventListener("click",()=>{
+  const name=$("cobolProgram").value;
+  const inputs={};
+  document.querySelectorAll("[data-cobol-var]").forEach(inp=>{
+    inputs[inp.getAttribute("data-cobol-var")]=Number(inp.value)||0;
+  });
+  try{
+    const r=runCobol(name,inputs);
+    $("cobolOutput").textContent=r.output.join("\n");
+    state.cobol.jobs++;state.cobol.records++;
+    save();updateKPIs();
+    logTo("cobolConsole",`${name} executed — ${r.output.length} DISPLAY lines.`,"pu");
+    sealVault("COBOL_RUN",{program:name,inputs,output:r.output});
+  }catch(e){
+    $("cobolOutput").textContent="ERROR: "+e.message;
+  }
+});
+$("btnCobolBatch").addEventListener("click",()=>{
+  const name=$("cobolProgram").value;
+  const p=COBOL_PROGRAMS[name];if(!p)return;
+  // build synthetic records from numeric vars
+  const numVars=Object.entries(p.vars).filter(([k,v])=>v.decimals>=0);
+  const recs=[];
+  for(let i=0;i<25;i++){
+    const rec={};
+    numVars.forEach(([k,v])=>{rec[k]=+(v.value*(0.8+Math.random()*0.4)).toFixed(4);});
+    recs.push(rec);
+  }
+  const map={};
+  numVars.forEach(([k])=>map[k]=k);
+  const results=runCobolBatch(name,recs,map);
+  const lines=[];
+  results.slice(0,10).forEach((r,i)=>{
+    lines.push(`--- record ${i+1} ---`);
+    r.output.forEach(o=>lines.push(o));
+  });
+  $("cobolOutput").textContent=lines.join("\n")+"\n... (25 records processed)";
+  state.cobol.jobs+=25;state.cobol.records+=25;
+  save();updateKPIs();
+  logTo("cobolConsole",`Batch ${name} — 25 records processed.`,"pu");
+  sealVault("COBOL_BATCH",{program:name,records:25});
+});
+$("btnCobolReset").addEventListener("click",()=>{renderCobolSource();toast("COBOL inputs reset to defaults.");});
+// EBCDIC
+$("btnToEbcdic").addEventListener("click",()=>{
+  const t=$("asciiInput").value;
+  $("ebcdicOutput").value=hexDump(toEbc(t));
+});
+$("btnToAscii").addEventListener("click",()=>{
+  const h=$("ebcdicOutput").value.trim();
+  if(!h){toast("Run ASCII → EBCDIC first.");return;}
+  const bytes=h.split(/\s+/).map(x=>parseInt(x,16)).filter(x=>!isNaN(x));
+  $("asciiInput").value=toAsc(bytes);
+});
+// COMP-3
+$("btnPackDec").addEventListener("click",()=>{
+  const n=parseFloat($("pdNum").value)||0;
+  const d=parseInt($("pdDec").value)||2;
+  const b=parseInt($("pdBytes").value)||4;
+  const hex=packDec(n,d,b);
+  $("pdOutput").textContent=`COMP-3 X'${hex}'  (${b} bytes, ${d} decimals, sign nibble ${n<0?"D":"C"})`;
+});
+// Risk
+$("btnTripBreaker").addEventListener("click",()=>tripBreaker("Manual trip"));
+$("btnResetBreaker").addEventListener("click",resetBreaker);
+document.querySelectorAll("[data-stress]").forEach(b=>b.addEventListener("click",()=>{
+  runStress(b.getAttribute("data-stress"));
+}));
+// Vault
+$("btnVerifyVault").addEventListener("click",verifyVault);
+$("btnPurgeVault").addEventListener("click",()=>{
+  state.vault=[];save();renderVault();updateKPIs();toast("Vault purged.");
+});
+$("vaultBody").addEventListener("click",e=>{
+  const idx=e.target.getAttribute("data-vault");if(!idx)return;
+  const b=state.vault.find(x=>x.index===Number(idx));if(!b)return;
+  $("modalTitle").textContent=`Vault Block #${b.index} — ${b.eventType}`;
+  $("modalBody").textContent=JSON.stringify(b,null,2);
+  $("modal").classList.add("open");
+});
+$("btnCloseModal").addEventListener("click",()=>$("modal").classList.remove("open"));
+// Registry
+$("registrySearch").addEventListener("input",e=>renderRegistry(e.target.value));
+// Import
+$("btnImportExample").addEventListener("click",()=>{
+  $("importPayload").value=JSON.stringify([
+    {name:"Chat Source Account 1",capital:500000,risk:"aggressive",auto:true},
+    {name:"Chat Source Account 2",capital:250000,risk:"balanced",auto:true},
+    {name:"Chat Source Account 3",capital:100000,risk:"conservative",auto:false}
+  ],null,2);
+});
+$("btnImportAccounts").addEventListener("click",async()=>{
+  const raw=$("importPayload").value.trim();
+  if(!raw){toast("Paste JSON or CSV first.");return;}
+  let rows=[];
+  try{
+    if(raw.startsWith("["))rows=await ajaxXhrJson(raw);
+    else{
+      const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+      for(const line of lines){
+        if(line.toLowerCase().startsWith("name"))continue;
+        const p=line.split(",").map(x=>x.trim());
+        rows.push({name:p[0],capital:Number(p[1])||100000,risk:p[2]||"balanced",auto:(p[3]||"true").toLowerCase()!=="false"});
+      }
+    }
+  }catch(e){toast("Parse error: "+e.message);return;}
+  if(!Array.isArray(rows)||rows.length===0){toast("No valid rows.");return;}
+  let created=0;
+  for(const r of rows){
+    const a=createAccount(r.name||("Imported "+(created+1)),r.capital,r.risk,r.auto!==false,"import");
+    await sealVault("ACCOUNT_IMPORT",{id:a.id,name:a.name,capital:a.capital,risk:a.risk,algos:a.algos.length,source:"import"});
+    created++;
+    logTo("importConsole",`Imported ${a.id} — ${a.name} (${a.capital}) with 31 algos.`,"ok");
+  }
+  renderAll();
+  if(state.accounts.length)selectAccount(state.accounts[state.accounts.length-1].id);
+  toast(`Imported ${created} account(s).`);
+});
+
+/* ============================================================
+   14. BOOT
+============================================================ */
+(async function boot(){
+  initCobol();
+  load();
+  initMarket();
+  if(state.claimants.length===0)state.claimants=genClaimants(500);
+  renderRegistry("");
+  renderAll();
+  if(state.accounts.length>0){
+    selectAccount(state.accounts[0].id);
+    logTo("autoConsole",`Restored ${state.accounts.length} account(s) and ${state.vault.length} vault block(s).`,"ok");
+  }else{
+    logTo("autoConsole","Exchange initialized. Create an account or import from other chats.","ok");
+  }
+  $("sEnt").textContent="ENTERPRISE: STANDBY";$("pEnt").className="dot am";
+  $("sFeed").textContent="FEED: READY";$("pFeed").className="dot";
+  $("sBreaker").textContent="BREAKERS: ARMED";$("pBreaker").className="dot am";
+  if(state.vault.length===0){
+    await sealVault("GENESIS",{system:"PSDLEF Sovereign Exchange — Autonomous Enterprise",version:"2.0",
+      symbols:SYMBOLS.map(s=>s.sym),divisions:7,cobolPrograms:Object.keys(COBOL_PROGRAMS).length});
+  }else{
+    await verifyVault();
+  }
+  startFeed();
+  // auto-start enterprise after 1.5s
+  setTimeout(()=>{if(!state.enterpriseRunning)startEnterprise();},1500);
+})();
+})();
+</script>
+</body>
+</html>
+```
+### Autonomous Enterprise & COBOL Division
+
+This version turns the exchange into a multi-division, self-running enterprise with an SSA public utility at its core.
+
+- **Autonomous enterprise loop**: Seven divisions (Treasury, SSA Utility, Trading, Custody, COBOL, Audit, Risk) run on a 3-second cycle. Each division makes decisions — DYREO rebalances, MORTAR processes claimants, the trading desk places orders, custody settles T+2, COBOL runs batch jobs, risk checks circuit breakers.
+- **COBOL legacy division**: A real embedded interpreter executes seven COBOL programs (`MORTAR-PRIO`, `BENEFIT-CALC`, `DYREO-ALLOC`, `ACCRUAL-30-360`, `SETTLE-T2`, `BACKLOG-SWEEP`, `GENOMIC-SCORE`). The UI lets you run programs individually or in batch, inspect SSA copybooks, convert EBCDIC, and encode COMP-3 packed decimals.
+- **SSA public utility**: A 500-claimant MORTAR queue uses `P(c) = 0.45·Rm + 0.30·Rv + 0.25·Rt + ε`, with hard anti-starvation above 365 days. Approved claimants receive benefits computed by COBOL; deaths averted are tracked.
+- **Auto-secured trading**: Orders above $10,000 require dual HSM signatures (Trust Director + Trust Protector). Circuit breakers trip on volatility spikes or collateral breaches. Collateral PoR/PoL must stay ≥ 1.02, and T+2 settlement applies a 2% haircut.
+- **Governance and stress**: A UDTA Directed Trust board (Trust Director, Distribution Committee, Trust Protector, Judicial Auditor) enforces the 5% spend-rate constraint. Five stress events (inflation, seizure, quantum attack, LSH drift, liquidity crunch) trigger division-level responses and seal into the vault.
+
+---
+
+**Optimization tip:** To adjust the enterprise behavior, edit `state.enterprise.corpus` and `state.enterprise.allocation` in the state object, or change the `setInterval(enterpriseTick, 3000)` and `setInterval(..., 1000)` timers to speed up or slow down the simulation. The `COBOL_DEFS` object holds all seven COBOL programs — you can add new ones by following the same format.

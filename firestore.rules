@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'createdAt']) &&
+        data.uid is string && data.uid.size() <= 128 && data.uid == request.auth.uid &&
+        data.email is string && data.email.size() <= 256 &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 128)) &&
+        (!('role' in data) || (data.role is string && data.role.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidSheetSyncRecord(data) {
+      return data.keys().hasAll(['id', 'userId', 'spreadsheetId', 'title']) &&
+        data.keys().hasOnly(['id', 'userId', 'spreadsheetId', 'spreadsheetUrl', 'title', 'sheetType', 'syncedRows', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        data.spreadsheetId is string && data.spreadsheetId.size() <= 128 &&
+        data.title is string && data.title.size() <= 256 &&
+        (!('spreadsheetUrl' in data) || (data.spreadsheetUrl is string && data.spreadsheetUrl.size() <= 512)) &&
+        (!('sheetType' in data) || (data.sheetType is string && data.sheetType.size() <= 64)) &&
+        (!('syncedRows' in data) || (data.syncedRows is number)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    function isValidPortfolioSnapshot(data) {
+      return data.keys().hasAll(['id', 'userId', 'timestamp', 'totalValue']) &&
+        data.keys().hasOnly(['id', 'userId', 'timestamp', 'date', 'totalValue', 'tADRValue', 'stablecoinValue', 'cryptoValue', 'rwaValue']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        data.timestamp is string && data.timestamp.size() <= 64 &&
+        data.totalValue is number &&
+        (!('date' in data) || (data.date is string && data.date.size() <= 64)) &&
+        (!('tADRValue' in data) || data.tADRValue is number) &&
+        (!('stablecoinValue' in data) || data.stablecoinValue is number) &&
+        (!('cryptoValue' in data) || data.cryptoValue is number) &&
+        (!('rwaValue' in data) || data.rwaValue is number);
+    }
+
+    function isValidGoogleWalletXfer(data) {
+      return data.keys().hasAll(['id', 'userId', 'direction', 'asset', 'amount', 'recipientEmail', 'passObjectId', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'direction', 'asset', 'amount', 'usdValue', 'feeUsd', 'recipientEmail', 'passObjectId', 'signingMode', 'status', 'memo', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+        data.direction is string && data.direction.size() <= 32 &&
+        data.asset is string && data.asset.size() <= 16 &&
+        data.amount is number && data.amount > 0 &&
+        data.recipientEmail is string && data.recipientEmail.size() <= 256 &&
+        data.passObjectId is string && data.passObjectId.size() <= 128 &&
+        data.status is string && data.status.size() <= 32 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        (!('usdValue' in data) || data.usdValue is number) &&
+        (!('feeUsd' in data) || data.feeUsd is number) &&
+        (!('signingMode' in data) || (data.signingMode is string && data.signingMode.size() <= 32)) &&
+        (!('memo' in data) || (data.memo is string && data.memo.size() <= 256));
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming()) && incoming().uid == existing().uid;
+
+      match /sheets/{sheetId} {
+        allow get, list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isOwner(userId) && isValidSheetSyncRecord(incoming());
+        allow update: if isValidId(userId) && isOwner(userId) && isValidSheetSyncRecord(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isOwner(userId);
+      }
+
+      match /portfolio_snapshots/{snapshotId} {
+        allow get, list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) && isOwner(userId) && isValidPortfolioSnapshot(incoming());
+        allow update: if isValidId(userId) && isOwner(userId) && isValidPortfolioSnapshot(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isOwner(userId);
+      }
+
+      match /google_wallet_xfers/{xferId} {
+        allow get: if isValidId(userId) && isValidId(xferId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(xferId) && isOwner(userId) && isValidGoogleWalletXfer(incoming());
+        allow update: if isValidId(userId) && isValidId(xferId) && isOwner(userId) && isValidGoogleWalletXfer(incoming()) && incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isValidId(userId) && isValidId(xferId) && isOwner(userId);
+      }
+    }
+  }
+}
