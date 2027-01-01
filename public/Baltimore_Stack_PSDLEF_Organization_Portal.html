@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Baltimore Stack &amp; PSDLEF Sovereign Exchange Trust — Organization Portal</title>
+<style>
+  :root {
+    --bg: #050912;
+    --panel: #0b1322;
+    --panel-2: #101b30;
+    --border: rgba(148, 163, 184, 0.2);
+    --border-hi: rgba(45, 212, 191, 0.55);
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --teal: #2dd4bf;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --indigo: #818cf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 15% 10%, rgba(45,212,191,0.08), transparent 45%),
+                radial-gradient(circle at 85% 0%, rgba(56,189,248,0.08), transparent 40%),
+                var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(14px);
+    background: rgba(5, 9, 18, 0.86);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .brand { font-weight: 800; letter-spacing: 0.05em; color: var(--teal); font-size: 0.92rem; text-transform: uppercase; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--teal); }
+  .tab-btn.active { background: rgba(45,212,191,0.14); color: var(--teal); border-color: var(--border-hi); }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 80px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero-strip {
+    background: linear-gradient(135deg, rgba(16,27,48,0.95), rgba(11,19,34,0.92));
+    border: 1px solid var(--border); border-radius: 16px; padding: 26px; margin-bottom: 24px;
+    display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; align-items: center;
+  }
+  @media (max-width: 860px) { .hero-strip { grid-template-columns: 1fr; } }
+  h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; margin-bottom: 8px; }
+  h2 { font-size: 1.2rem; margin-bottom: 12px; color: #f8fafc; }
+  .sub { color: var(--muted); font-size: 0.95rem; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi .val { font-size: 1.55rem; font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+  input, select, textarea {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; font-size: 0.88rem; font-family: inherit;
+  }
+  input, select { min-height: 38px; }
+  textarea { width: 100%; min-height: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+  button.action {
+    background: var(--teal); color: #041016; border: none; border-radius: 8px;
+    padding: 9px 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  button.ghost {
+    background: transparent; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 0.84rem; cursor: pointer;
+  }
+  button.ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(148,163,184,0.12); vertical-align: top; }
+  th { color: var(--cyan); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+    border: 1px solid currentColor;
+  }
+  .pill.law { color: var(--emerald); }
+  .pill.prop { color: var(--cyan); }
+  .pill.sim { color: var(--amber); }
+  .pill.cite { color: var(--rose); }
+
+  .org-node {
+    border: 1px solid var(--border); border-left: 4px solid var(--teal);
+    border-radius: 10px; padding: 14px 16px; background: var(--panel-2); margin-bottom: 12px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .org-node:hover, .org-node.selected { border-color: var(--cyan); }
+  .mono-box {
+    background: #040811; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem; color: #bae6fd; overflow-x: auto; white-space: pre-wrap;
+  }
+  .status-line { font-size: 0.82rem; color: var(--emerald); margin-top: 8px; min-height: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">The Baltimore Stack &amp; PSDLEF Sovereign Exchange Trust</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-view="org" type="button">1. Organization &amp; Charter</button>
+    <button class="tab-btn" data-view="dag" type="button">2. DAG &amp; Citation Gate</button>
+    <button class="tab-btn" data-view="infra" type="button">3. Glen Burnie BESS &amp; Corridor</button>
+    <button class="tab-btn" data-view="wallet" type="button">4. Google / Apple / Bancorp Interop</button>
+  </nav>
+</header>
+
+<main>
+  <!-- VIEW 1: ORGANIZATION -->
+  <section id="view-org" class="view active">
+    <div class="hero-strip">
+      <div>
+        <h1>Dual-Chassis Civic &amp; Fiduciary Organization</h1>
+        <p class="sub">
+          <strong>PSDLEF Sovereign Exchange Trust</strong> holds corpus segregation, purpose-trust governance, and anti-liquidation custody;
+          <strong>The Baltimore Stack</strong> operates post-quantum custody, DAG provenance, cognitive accessibility, and zero-solar subterranean infrastructure.
+        </p>
+      </div>
+      <div class="mono-box" id="org-inspector">Select any division to inspect mandate, quorum tier, and audit control.</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="val">5 Trusts</div><div class="lbl">Purpose-Trust Custody Architecture</div></div>
+      <div class="kpi"><div class="val">3 Tiers</div><div class="lbl">Constitutional / Operational / Tactical</div></div>
+      <div class="kpi"><div class="val">4 Registers</div><div class="lbl">Law · Proposal · Model · Cite Required</div></div>
+      <div class="kpi"><div class="val">0 Solar</div><div class="lbl">Subterranean &amp; Canal-Cooled Spine</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Division Hierarchy (Interactive)</h2>
+        <div class="org-node selected" data-div="trust">
+          <strong>Office of Trust Custody &amp; Exchange (PSDLEF)</strong>
+          <div class="sub">Vault A/B partitioning, non-leveraged settlement, anti-release safeguards</div>
+        </div>
+        <div class="org-node" data-div="pqc">
+          <strong>Post-Quantum &amp; Provenance Engineering</strong>
+          <div class="sub">ML-KEM, ML-DSA, SLH-DSA, SHA3-256 DAGs, Nix/OCI, W3C PROV-O</div>
+        </div>
+        <div class="org-node" data-div="bio">
+          <strong>Bioinformatics &amp; Cognitive Accessibility</strong>
+          <div class="sub">GRCh38 pipelines, GPRS scoring, MORTAR LSH triage, ADA/504</div>
+        </div>
+        <div class="org-node" data-div="infra">
+          <strong>Subterranean Grid &amp; Canal Infrastructure</strong>
+          <div class="sub">Glen Burnie BESS (100 MW / 400 MWh), dual-loop canal cooling, Cascade Canal</div>
+        </div>
+        <div class="org-node" data-div="counsel">
+          <strong>Constitutional &amp; Administrative Counsel</strong>
+          <div class="sub">Dual-forum docket tracking, pin-cite verification, citation gate</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Decision Tiers &amp; State Persistence</h2>
+        <table>
+          <thead><tr><th>Tier</th><th>Authority</th><th>Gate</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tier 1</strong></td><td>Constitutional / Immutable</td><td>Supermajority + Enforcer Veto</td></tr>
+            <tr><td><strong>Tier 2</strong></td><td>Operational / Systems</td><td>Quorum + Cryptographic Attestation</td></tr>
+            <tr><td><strong>Tier 3</strong></td><td>Tactical / Execution</td><td>Delegated Lead + DAG Log</td></tr>
+          </tbody>
+        </table>
+        <div class="toolbar" style="margin-top:16px;">
+          <button class="action" id="btn-export-json" type="button">Export State JSON</button>
+          <button class="ghost" id="btn-reset-state" type="button">Reset Local State</button>
+        </div>
+        <div class="status-line" id="org-status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DAG & CITATION GATE -->
+  <section id="view-dag" class="view">
+    <div class="card">
+      <h2>Epistemic Register &amp; Pre-Filing Citation Gate</h2>
+      <div class="toolbar">
+        <input id="dag-search" type="search" placeholder="Search claim, statute, or hash pin...">
+        <select id="dag-register">
+          <option value="ALL">All Registers</option>
+          <option value="LAW">Adopted Law</option>
+          <option value="PROP">Proposal</option>
+          <option value="SIM">Model / Simulation</option>
+          <option value="CITE">Cite Required</option>
+        </select>
+        <button class="action" id="btn-add-claim" type="button">+ Log Audit Item</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Register</th><th>Claim / Artifact</th><th>Verification Requirement</th><th>Verified</th></tr></thead>
+        <tbody id="dag-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 3: INFRASTRUCTURE -->
+  <section id="view-infra" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Glen Burnie BESS &amp; Canal Envelope</h2>
+        <div class="toolbar">
+          <label class="sub">Dispatch Load (MW): <input id="bess-mw" type="range" min="0" max="100" value="65"></label>
+          <span id="bess-mw-val" style="font-weight:700;color:var(--teal);">65 MW</span>
+        </div>
+        <div class="mono-box" id="bess-telemetry"></div>
+      </div>
+      <div class="card">
+        <h2>Baltimore Corridor Scope</h2>
+        <table>
+          <thead><tr><th>Subsystem</th><th>Rating / Scope</th><th>Guardrail</th></tr></thead>
+          <tbody>
+            <tr><td>Glen Burnie BESS</td><td>100 MW / 400 MWh LFP</td><td>NFPA 855, UL 9540A, gas scrubbing</td></tr>
+            <tr><td>Dual-Loop Canal HX</td><td>12 MW thermal rejection</td><td>&Delta;T &lt; 2.0&deg;C, positive &Delta;P</td></tr>
+            <tr><td>34.5 kV Uplink</td><td>120 MVA bank</td><td>IEEE 1547-2018, IEC 61850 (&lt;4 ms)</td></tr>
+            <tr><td>BF-PCA Fiber Corridor</td><td>DAG PQC transport</td><td>EO 14412, OMB M-26-15</td></tr>
+            <tr><td>Cascade Canal / Rt. 40</td><td>8k&ndash;12k housing target</td><td>Stormwater &amp; VPP integration</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: WALLET & BANCORP INTEROPERABILITY -->
+  <section id="view-wallet" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Canonical Pass &amp; Bancorp Token Builder</h2>
+        <div class="toolbar">
+          <input id="w-holder" type="text" value="Caustin Lee McLaughlin" placeholder="Holder Name">
+          <input id="w-trust" type="text" value="T-001" placeholder="Trust Ref">
+          <select id="w-track">
+            <option value="google">Google Wallet (RS256 JWT)</option>
+            <option value="apple">Apple Wallet (.pkpass Manifest)</option>
+            <option value="bancorp">The Bancorp Push Provisioning</option>
+          </select>
+        </div>
+        <textarea id="w-json"></textarea>
+        <div class="toolbar" style="margin-top:12px;">
+          <button class="action" id="btn-hash-pass" type="button">Compute SHA-256 Digest</button>
+          <button class="ghost" id="btn-copy-payload" type="button">Copy Payload</button>
+        </div>
+        <div class="status-line" id="wallet-status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Compiled Output &amp; Custody Boundaries</h2>
+        <div class="mono-box" id="w-output">Click "Compute SHA-256 Digest" to compile manifest digest and verify track headers.</div>
+        <div class="sub" style="margin-top:12px;">
+          <strong>Security Boundary:</strong> Static HTML5 computes canonical digests and previews payloads only.
+          RS256 Google service keys, Apple WWDR/PassKit PKCS#7 signing, and Bancorp/VTS/MDES push-provisioning tokens must execute on your LUKS-encrypted backend.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORAGE_KEY = "baltimore_stack_psdleff_portal_v1";
+const DIVISIONS = {
+  trust: "MANDATE: PSDLEF Sovereign Exchange Trust\nTIER: Tier 1 (Constitutional)\nCONTROLS: Vault A/B segregation, multi-sig quorum, no non-consensual third-party releases.",
+  pqc: "MANDATE: Post-Quantum & Provenance Engineering\nTIER: Tier 2 (Operational)\nCONTROLS: FIPS 203/204/205, SHA3-256 DAGs, clean-tree Nix/OCI builds, FRE 902(13)-(14).",
+  bio: "MANDATE: Bioinformatics & Cognitive Accessibility\nTIER: Tier 2 (Operational)\nCONTROLS: Ancestry calibration, human-in-the-loop review, zero automated denials.",
+  infra: "MANDATE: Subterranean Grid & Canal Infrastructure\nTIER: Tier 2 (Operational)\nCONTROLS: NFPA 855 / UL 9540A, <2.0°C canal delta, <4 ms GOOSE islanding.",
+  counsel: "MANDATE: Constitutional & Administrative Counsel\nTIER: Tier 1/2\nCONTROLS: Mandatory pin-cite verification prior to court or custodial filing."
+};
+
+const defaultState = {
+  claims: [
+    { id: "C-01", reg: "LAW", title: "Mullane / Mennonite ascertainability notice floor", req: "Verify reporter pin cites", ok: false },
+    { id: "C-02", reg: "LAW", title: "Harrington v. Purdue Pharma third-party release bar", req: "Confirm official citation & docket", ok: true },
+    { id: "C-07", reg: "CITE", title: "AUTH-DA-VIII-000 beneficial-holder error rate", req: "Attach Vol. VIII methodology page/line", ok: false },
+    { id: "ART-01", reg: "SIM", title: "Settlement & Wallet Signer Build Pin", req: "Record clean-tree SHA-256 release tag", ok: false }
+  ]
+};
+
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : structuredClone(defaultState);
+  } catch { return structuredClone(defaultState); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.view).classList.add("active");
+  });
+});
+
+// Org inspector
+const orgInspector = document.getElementById("org-inspector");
+orgInspector.textContent = DIVISIONS.trust;
+document.querySelectorAll(".org-node").forEach(node => {
+  node.addEventListener("click", () => {
+    document.querySelectorAll(".org-node").forEach(n => n.classList.remove("selected"));
+    node.classList.add("selected");
+    orgInspector.textContent = DIVISIONS[node.dataset.div] || "";
+  });
+});
+
+// DAG table
+function renderClaims() {
+  const q = document.getElementById("dag-search").value.trim().toLowerCase();
+  const reg = document.getElementById("dag-register").value;
+  const tbody = document.getElementById("dag-tbody");
+  const rows = state.claims.filter(c =>
+    (reg === "ALL" || c.reg === reg) &&
+    (!q || (c.id + c.title + c.req).toLowerCase().includes(q))
+  );
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td><strong>${esc(c.id)}</strong></td>
+      <td><span class="pill ${esc(String(c.reg).toLowerCase())}">${esc(c.reg)}</span></td>
+      <td>${esc(c.title)}</td>
+      <td>${esc(c.req)}</td>
+      <td><input type="checkbox" data-id="${esc(c.id)}" ${c.ok ? "checked" : ""}></td>
+    </tr>
+  `).join("");
+  tbody.querySelectorAll("input[type=checkbox]").forEach(cb => {
+    cb.addEventListener("change", e => {
+      const targetId = e.target.dataset.id;
+      const item = state.claims.find(c => c.id === targetId);
+      if (item) {
+        item.ok = e.target.checked;
+        saveState();
+      }
+    });
+  });
+}
+document.getElementById("dag-search").addEventListener("input", renderClaims);
+document.getElementById("dag-register").addEventListener("change", renderClaims);
+document.getElementById("btn-add-claim").addEventListener("click", () => {
+  let n = state.claims.length + 1;
+  while (state.claims.some(c => c.id === `AUD-${n}`)) n++;
+  state.claims.push({ id: `AUD-${n}`, reg: "CITE", title: "Custom pre-filing verification item", req: "Attach source hash & counsel sign-off", ok: false });
+  saveState(); renderClaims();
+});
+renderClaims();
+
+// Export / Reset
+document.getElementById("btn-export-json").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "baltimore-stack-psdleff-state.json";
+  a.click();
+  document.getElementById("org-status").textContent = "Exported state JSON.";
+});
+document.getElementById("btn-reset-state").addEventListener("click", () => {
+  state = structuredClone(defaultState);
+  saveState(); renderClaims();
+  document.getElementById("org-status").textContent = "Restored default charter state.";
+});
+
+// BESS simulator
+const bessSlider = document.getElementById("bess-mw");
+function updateBess() {
+  const mw = Number(bessSlider.value);
+  const thermal = (mw * 0.12).toFixed(2);
+  const deltaT = (mw * 0.018).toFixed(2);
+  const socHours = mw > 0 ? (400 / mw).toFixed(1) : "∞";
+  document.getElementById("bess-mw-val").textContent = `${mw} MW`;
+  document.getElementById("bess-telemetry").textContent =
+`DISPATCH: ${mw} MW / 400 MWh LFP
+EST. AUTONOMY: ${socHours} hrs
+THERMAL REJECTION: ${thermal} MW (Dual-Loop Titanium HX)
+CANAL DELTA-T: +${deltaT}°C (Guardrail: <2.0°C)
+GOOSE TRIP: <4 ms (34.5 kV / 120 MVA)`;
+}
+bessSlider.addEventListener("input", updateBess);
+updateBess();
+
+// Wallet builder
+const wJson = document.getElementById("w-json");
+function syncPassJson() {
+  const payload = {
+    passId: "psdleff-cred-0001",
+    organization: "PSDLEF Sovereign Exchange Trust",
+    holderName: document.getElementById("w-holder").value,
+    trustRef: document.getElementById("w-trust").value,
+    track: document.getElementById("w-track").value,
+    bancorp: { network: "VISA", programId: "bancorp_psdleff_01", last4: "4242" }
+  };
+  wJson.value = JSON.stringify(payload, null, 2);
+}
+["w-holder", "w-trust", "w-track"].forEach(id => document.getElementById(id).addEventListener("input", syncPassJson));
+syncPassJson();
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+document.getElementById("btn-hash-pass").addEventListener("click", async () => {
+  const track = document.getElementById("w-track").value;
+  const digest = await sha256Hex(wJson.value);
+  const endpoints = {
+    google: "POST /api/wallet/google/save-jwt  ->  https://pay.google.com/gp/v/save/{RS256_JWT}",
+    apple:  "GET  /api/wallet/apple/pkpass    ->  Content-Type: application/vnd.apple.pkpass (PKCS#7 DER)",
+    bancorp:"POST /api/bancorp/push-provision ->  Processor VTS/MDES encrypted OPC / PKAddPaymentPass"
+  };
+  document.getElementById("w-output").textContent =
+`TRACK: ${track.toUpperCase()}
+CANONICAL SHA-256: ${digest}
+BACKEND CONTRACT: ${endpoints[track]}`;
+  document.getElementById("wallet-status").textContent = "Computed real WebCrypto SHA-256 digest.";
+});
+
+document.getElementById("btn-copy-payload").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(wJson.value);
+  document.getElementById("wallet-status").textContent = "Copied canonical JSON to clipboard.";
+});
+</script>
+</body>
+</html>

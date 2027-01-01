@@ -74,8 +74,8 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({ onNavigate
       icon: Lock,
       metric: `PoR/PoL ${state.custody.collateralRatio.toFixed(3)}`,
       detail: `${state.custody.dtc} · ${pendingSettlements} pending T+2`,
-      action: () => onNavigate('exchange', 'orders'),
-      cta: 'Inspect settlements',
+      action: () => onNavigate('vault', 'interop'),
+      cta: 'Fedwire, CUSIP & 13F API',
     },
     {
       id: 'cobol',
@@ -103,6 +103,24 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({ onNavigate
       detail: `${totalVetoes} trust vetoes · 5 stress scenarios`,
       action: () => onNavigate('vault', 'risk'),
       cta: 'Manage safeguards',
+    },
+    {
+      id: 'portal',
+      name: 'Baltimore Stack Portal',
+      icon: ShieldCheck,
+      metric: '5 trusts · 3 tiers',
+      detail: 'Glen Burnie BESS, citation gate & wallet interop',
+      action: () => onNavigate('vault', 'portal'),
+      cta: 'Open Organization Portal',
+    },
+    {
+      id: 'nasdaq',
+      name: 'Nasdaq Interconnect',
+      icon: TrendingUp,
+      metric: '15 protocols',
+      detail: 'ITCH 5.0, OUCH 5.0, FIX, DROP, TRF, CAT & CNS',
+      action: () => onNavigate('vault', 'nasdaq'),
+      cta: 'Open Nasdaq Suite',
     },
   ];
 

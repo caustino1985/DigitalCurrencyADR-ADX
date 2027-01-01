@@ -1,30 +1,16 @@
-import { db, isSqlConfigured } from './index.ts';
-import { orders, trades, wallets, transactions, sheetsSyncs, users } from './schema.ts';
 import { eq, desc } from 'drizzle-orm';
+import { db } from './index.ts';
+import { wallets, transactions, sheetsSyncs, users } from './schema.ts';
 
-const mockWallets: any[] = [];
-const mockTransactions: any[] = [];
-const mockSheetsSyncs: any[] = [];
-let mockSeq = 1;
-
-export async function recordWallet(userId: number, asset: string, address: string, network: string, balance: string) {
-  if (!isSqlConfigured) {
-    const existing = mockWallets.find((w) => w.userId === userId && w.asset === asset);
-    if (existing) {
-      existing.balance = balance;
-      existing.address = address;
-      return existing;
-    }
-    const created = { id: mockSeq++, userId, asset, address, network, balance, createdAt: new Date() };
-    mockWallets.push(created);
-    return created;
-  }
-
+export async function recordWallet(
+  userId: number,
+  asset: string,
+  address: string,
+  network: string,
+  balance: string
+) {
   try {
-    const existing = await db
-      .select()
-      .from(wallets)
-      .where(eq(wallets.userId, userId));
+    const existing = await db.select().from(wallets).where(eq(wallets.userId, userId));
     const matching = existing.find((w) => w.asset === asset);
     if (matching) {
       const updated = await db
@@ -41,20 +27,16 @@ export async function recordWallet(userId: number, asset: string, address: strin
     return inserted[0];
   } catch (error) {
     console.error('Failed to record wallet:', error);
-    throw new Error('Database wallet error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }
 
 export async function getUserWallets(userId: number) {
-  if (!isSqlConfigured) {
-    return mockWallets.filter((w) => w.userId === userId);
-  }
-
   try {
     return await db.select().from(wallets).where(eq(wallets.userId, userId));
   } catch (error) {
     console.error('Failed to fetch wallets:', error);
-    throw new Error('Database fetch wallets error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }
 
@@ -66,12 +48,6 @@ export async function recordTransaction(
   txHash?: string,
   status: string = 'confirmed'
 ) {
-  if (!isSqlConfigured) {
-    const created = { id: mockSeq++, userId, type, asset, amount, txHash: txHash ?? null, status, createdAt: new Date() };
-    mockTransactions.unshift(created);
-    return created;
-  }
-
   try {
     const res = await db
       .insert(transactions)
@@ -87,20 +63,38 @@ export async function recordTransaction(
     return res[0];
   } catch (error) {
     console.error('Failed to record transaction in Cloud SQL:', error);
-    throw new Error('Database transaction error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }
 
 export async function getAllTransactions() {
-  if (!isSqlConfigured) {
-    return [...mockTransactions];
-  }
-
   try {
     return await db.select().from(transactions).orderBy(desc(transactions.createdAt));
   } catch (error) {
     console.error('Failed to fetch transactions from Cloud SQL:', error);
-    throw new Error('Database fetch error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
+  }
+}
+
+export async function getTransactionsForFirebaseUid(uid: string) {
+  try {
+    return await db
+      .select({
+        id: transactions.id,
+        type: transactions.type,
+        asset: transactions.asset,
+        amount: transactions.amount,
+        txHash: transactions.txHash,
+        status: transactions.status,
+        createdAt: transactions.createdAt,
+      })
+      .from(transactions)
+      .innerJoin(users, eq(transactions.userId, users.id))
+      .where(eq(users.uid, uid))
+      .orderBy(desc(transactions.createdAt));
+  } catch (error) {
+    console.error('Failed to fetch user transactions from Cloud SQL:', error);
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }
 
@@ -112,21 +106,6 @@ export async function recordSheetsSync(
   sheetType: string,
   syncedRows: number
 ) {
-  if (!isSqlConfigured) {
-    const created = {
-      id: mockSeq++,
-      userId,
-      spreadsheetId,
-      spreadsheetUrl,
-      title,
-      sheetType,
-      syncedRows,
-      lastSyncedAt: new Date(),
-    };
-    mockSheetsSyncs.unshift(created);
-    return created;
-  }
-
   try {
     const res = await db
       .insert(sheetsSyncs)
@@ -142,15 +121,11 @@ export async function recordSheetsSync(
     return res[0];
   } catch (error) {
     console.error('Failed to record sheets sync in Cloud SQL:', error);
-    throw new Error('Database sync error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }
 
 export async function getSheetsSyncs(userId?: number) {
-  if (!isSqlConfigured) {
-    return userId ? mockSheetsSyncs.filter((s) => s.userId === userId) : [...mockSheetsSyncs];
-  }
-
   try {
     if (userId) {
       return await db
@@ -159,12 +134,31 @@ export async function getSheetsSyncs(userId?: number) {
         .where(eq(sheetsSyncs.userId, userId))
         .orderBy(desc(sheetsSyncs.lastSyncedAt));
     }
-    return await db
-      .select()
-      .from(sheetsSyncs)
-      .orderBy(desc(sheetsSyncs.lastSyncedAt));
+    return await db.select().from(sheetsSyncs).orderBy(desc(sheetsSyncs.lastSyncedAt));
   } catch (error) {
     console.error('Failed to fetch sheets syncs from Cloud SQL:', error);
-    throw new Error('Database fetch syncs error', { cause: error });
+    throw new Error('Database query failed. Please try again later.', { cause: error });
+  }
+}
+
+export async function getSheetsSyncsForFirebaseUid(uid: string) {
+  try {
+    return await db
+      .select({
+        id: sheetsSyncs.id,
+        spreadsheetId: sheetsSyncs.spreadsheetId,
+        spreadsheetUrl: sheetsSyncs.spreadsheetUrl,
+        title: sheetsSyncs.title,
+        sheetType: sheetsSyncs.sheetType,
+        syncedRows: sheetsSyncs.syncedRows,
+        lastSyncedAt: sheetsSyncs.lastSyncedAt,
+      })
+      .from(sheetsSyncs)
+      .innerJoin(users, eq(sheetsSyncs.userId, users.id))
+      .where(eq(users.uid, uid))
+      .orderBy(desc(sheetsSyncs.lastSyncedAt));
+  } catch (error) {
+    console.error('Failed to fetch user sheets syncs from Cloud SQL:', error);
+    throw new Error('Database query failed. Please try again later.', { cause: error });
   }
 }

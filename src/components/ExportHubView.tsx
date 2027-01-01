@@ -14,7 +14,7 @@ import {
   AlertTriangle,
   FileText,
 } from 'lucide-react';
-import { initAuth, googleSignIn, logoutGoogle, getAccessToken, db } from '../lib/firebase.ts';
+import { initAuth, googleSignIn, logoutGoogle, getAccessToken, authFetch, db } from '../lib/firebase.ts';
 import { exportTransactionsToGoogleSheet, SheetExportResult } from '../services/sheetsService.ts';
 import { User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
@@ -35,10 +35,12 @@ export const ExportHubView: React.FC = () => {
       (user, token) => {
         setGoogleUser(user);
         if (token) setGoogleToken(token);
+        loadSheetsSyncs();
       },
       () => {
         setGoogleUser(null);
         setGoogleToken(null);
+        setSheetSyncList([]);
       }
     );
     return () => {
@@ -47,15 +49,11 @@ export const ExportHubView: React.FC = () => {
   }, []);
 
   const loadSheetsSyncs = () => {
-    fetch('/api/cloudsql/sheets-syncs')
-      .then((res) => res.json())
+    authFetch('/api/cloudsql/sheets-syncs')
+      .then((res) => (res.ok ? res.json() : { syncs: [] }))
       .then((data) => setSheetSyncList(data.syncs || []))
       .catch((err) => console.warn('Failed to load sheets syncs:', err));
   };
-
-  useEffect(() => {
-    loadSheetsSyncs();
-  }, []);
 
   const handleGoogleSignIn = async () => {
     setIsConnectingGoogle(true);
@@ -249,19 +247,17 @@ export const ExportHubView: React.FC = () => {
 
       setLastSheetResult(result);
 
-      // Persist to Cloud SQL
-      await fetch('/api/cloudsql/sheets-sync', {
+      // Persist sync record with Firebase ID token
+      await authFetch('/api/cloudsql/sheets-sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: 1,
           spreadsheetId,
           spreadsheetUrl,
           title,
           sheetType: exportType,
           syncedRows: rows.length,
         }),
-      }).catch((e) => console.warn('Cloud SQL sheets sync log:', e));
+      }).catch((e) => console.warn('Sheets sync log failed:', e));
 
       // Persist to Firestore
       if (user?.uid) {

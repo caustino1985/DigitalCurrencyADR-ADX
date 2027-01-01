@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSDLEF Live HTML5 Ajax Exchange · 31-Algorithm Auto-Trading</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #0f1625;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9,13,22,0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .telemetry { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; }
+    .telemetry strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #0b111d;
+    }
+    nav button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    nav button.active {
+      background: var(--accent);
+      color: #06101c;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1380px; margin: 0 auto; padding: 20px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .btn {
+      background: var(--accent);
+      color: #06101c;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #051b11; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    input, select, textarea {
+      width: 100%;
+      background: #090d16;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, monospace; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .field { margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .num { text-align: right; font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+    canvas { width: 100%; height: 240px; background: #090d16; border: 1px solid var(--border); border-radius: 8px; display: block; }
+    .log {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .scroll { max-height: 360px; overflow-y: auto; }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #10192b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      max-width: 380px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">PSDLEF Live HTML5 Ajax Exchange</div>
+      <div style="font-size:12px;color:var(--muted)">
+        Server-authoritative HTTP Ajax API · 31 deterministic algorithms per account · SHA3-512 Merkle vault
+      </div>
+    </div>
+    <div class="telemetry">
+      <span>Quote Feed: <strong id="t-source">loading</strong></span>
+      <span>Accounts: <strong id="t-accounts">0</strong></span>
+      <span>Active Algos: <strong id="t-algos">0</strong></span>
+      <span>Cycles: <strong id="t-cycles">0</strong></span>
+      <span>Vault Blocks: <strong id="t-vault">0</strong></span>
+      <a href="/" style="color:var(--accent);text-decoration:none">Return to App</a>
+    </div>
+  </header>
+
+  <nav aria-label="Exchange tabs">
+    <button class="active" data-tab="exchange">Exchange / Live Market</button>
+    <button data-tab="accounts">Accounts (31 Algos)</button>
+    <button data-tab="autotrader">Auto-Trading Engine</button>
+    <button data-tab="orders">Orders &amp; Positions</button>
+    <button data-tab="vault">Vault / SHA3-512 Audit</button>
+    <button data-tab="registry">Contacts &amp; Chat Import</button>
+  </nav>
+
+  <main>
+    <!-- 1. EXCHANGE -->
+    <section id="tab-exchange" class="tab active">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div class="row">
+          <select id="mkt-symbol" style="width:160px">
+            <option value="LEU">LEU — Centrus Energy</option>
+            <option value="ADR-A">ADR-A — Series A</option>
+            <option value="ADR-B">ADR-B — Series B</option>
+          </select>
+          <button class="btn" id="btn-poll-toggle">Pause Ajax Poll</button>
+          <button class="btn btn-ghost" id="btn-poll-once">Poll Once (XHR)</button>
+        </div>
+        <div class="mono" id="ticker-strip"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <h2 id="chart-title" style="margin:0">LEU Live Price History</h2>
+            <div class="mono" id="chart-price" style="font-size:20px;font-weight:700">$0.00</div>
+          </div>
+          <canvas id="price-chart" width="680" height="240"></canvas>
+          <div class="mono" id="chart-indicators" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Order Book (Server Matched)</h2>
+          <table>
+            <thead><tr><th>Side</th><th class="num">Price</th><th class="num">Size</th><th>Source</th></tr></thead>
+            <tbody id="orderbook-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ACCOUNTS -->
+    <section id="tab-accounts" class="tab">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Create Account (Auto-Generates 31 Algorithms)</h2>
+          <div class="field"><label for="acc-name">Account Name</label><input id="acc-name" placeholder="Disability Support Trust" /></div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field"><label for="acc-cap">Starting Capital ($)</label><input id="acc-cap" type="number" value="100000" min="1000" /></div>
+            <div class="field">
+              <label for="acc-risk">Risk Profile</label>
+              <select id="acc-risk">
+                <option value="conservative">Conservative</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="aggressive">Aggressive</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="btn-create-acc">Create Account (Ajax POST)</button>
+            <button class="btn btn-ghost" id="btn-seed-3">Quick Seed 3 Accounts</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Account Roster</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Risk</th><th class="num">Cash</th><th class="num">Equity</th><th class="num">Algos</th></tr></thead>
+              <tbody id="accounts-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2 id="algo-matrix-title">31-Algorithm Matrix (select an account above)</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>ID</th><th>Module</th><th>Algorithm</th><th class="num">Weight</th><th class="num">Bias</th><th class="num">Sensitivity</th><th>Active</th></tr></thead>
+            <tbody id="algos-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AUTO-TRADER -->
+    <section id="tab-autotrader" class="tab">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0">Server 31-Algorithm Auto-Trading Engine</h2>
+          <div style="font-size:13px;color:var(--muted)">Evaluates every active account via POST /api/live-exchange/auto-trade/cycle</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-green" id="btn-auto-toggle">Start Auto-Trading (3s)</button>
+          <button class="btn btn-ghost" id="btn-auto-once">Run One Cycle</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Signal Consensus</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Account</th><th>Symbol</th><th class="num">Score</th><th>Decision</th></tr></thead>
+              <tbody id="consensus-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Live Execution Log</h2>
+          <div class="log" id="auto-log">Ready. Seed or create accounts to begin auto-trading.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ORDERS -->
+    <section id="tab-orders" class="tab">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Place Market / Limit Order</h2>
+          <div class="field"><label for="ord-acc">Account</label><select id="ord-acc"></select></div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field"><label for="ord-sym">Symbol</label><select id="ord-sym"><option>LEU</option><option>ADR-A</option><option>ADR-B</option></select></div>
+            <div class="field"><label for="ord-side">Side</label><select id="ord-side"><option value="buy">Buy</option><option value="sell">Sell</option></select></div>
+          </div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field"><label for="ord-type">Type</label><select id="ord-type"><option value="market">Market</option><option value="limit">Limit</option></select></div>
+            <div class="field"><label for="ord-qty">Quantity</label><input id="ord-qty" type="number" min="1" value="10" /></div>
+          </div>
+          <div class="field"><label for="ord-limit">Limit Price (limit orders only)</label><input id="ord-limit" type="number" step="0.01" placeholder="e.g. 10.80" /></div>
+          <button class="btn" id="btn-submit-order">Submit Order</button>
+        </div>
+
+        <div class="card">
+          <h2>Open Limit Orders</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Order</th><th>Account</th><th>Detail</th><th class="num">Limit</th><th></th></tr></thead>
+              <tbody id="open-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Recent Trade Fills</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Time</th><th>Account</th><th>Fill</th><th class="num">Price</th><th class="num">Notional</th><th>Source</th></tr></thead>
+            <tbody id="trades-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VAULT -->
+    <section id="tab-vault" class="tab">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0">SHA3-512 Merkle Audit Vault</h2>
+          <div class="mono" style="font-size:11px;color:var(--accent);word-break:break-all" id="merkle-root"></div>
+        </div>
+        <button class="btn btn-green" id="btn-verify-vault">Verify Server Chain</button>
+      </div>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>#</th><th>Event</th><th>Timestamp</th><th>SHA3-512 Digest</th><th>Attestation</th></tr></thead>
+          <tbody id="vault-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. REGISTRY & CHAT IMPORT -->
+    <section id="tab-registry" class="tab">
+      <div class="card" style="margin-bottom:16px">
+        <h2>Import Accounts &amp; Contacts (JSON, CSV, or Other Chat Exports)</h2>
+        <textarea id="import-raw" rows="4" placeholder="Paste JSON array, CSV rows (name,capital,risk,auto), or free-text chat excerpts containing emails, phone numbers, or dollar allocations..."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="btn-import">Import &amp; Generate 31 Algos</button>
+          <button class="btn btn-ghost" id="btn-import-example">Fill Chat Example</button>
+          <span id="import-result" class="mono" style="font-size:12px"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">Manifest &amp; Imported Contact Registry</h2>
+          <input id="contact-search" placeholder="Search organization, name, email, or filing..." style="max-width:300px" />
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Category</th><th>Organization</th><th>Contact</th><th>Email / Phone</th><th>Reference</th></tr></thead>
+            <tbody id="contacts-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    const API = '/api/live-exchange';
+    const LS_MIRROR = 'PSDLEF_AJAX_MIRROR_V1';
+    let state = null;
+    let selectedAccId = null;
+    let pollTimer = null;
+    let autoTimer = null;
+    let pollActive = true;
+    let autoActive = false;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function mirrorLocal(data) {
+      try { localStorage.setItem(LS_MIRROR, JSON.stringify({ ts: Date.now(), stats: data.stats, merkleRoot: data.merkleRoot })); } catch {}
+      try {
+        const req = indexedDB.open('psdle-ajax-exchange', 1);
+        req.onupgradeneeded = (e) => { e.target.result.createObjectStore('snapshots'); };
+        req.onsuccess = (e) => {
+          const tx = e.target.result.transaction('snapshots', 'readwrite');
+          tx.objectStore('snapshots').put({ ts: Date.now(), stats: data.stats, accounts: data.accounts.length }, 'latest');
+        };
+      } catch {}
+    }
+
+    // Genuine XMLHttpRequest Ajax poll helper
+    function xhrGet(url, cb) {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status >= 200 && xhr.status < 300) {
+          try { cb(null, JSON.parse(xhr.responseText)); } catch (err) { cb(err); }
+        }
+      };
+      xhr.onerror = () => cb(new Error('Network error'));
+      xhr.send();
+    }
+
+    async function loadFullState() {
+      const res = await fetch(API + '/state');
+      if (!res.ok) return;
+      state = await res.json();
+      if (!selectedAccId && state.accounts.length) selectedAccId = state.accounts[0].id;
+      mirrorLocal(state);
+      renderAll();
+    }
+
+    async function pollMarket() {
+      xhrGet(API + '/market', (err, data) => {
+        if (err || !data) return;
+        if (state) {
+          state.market = data.market;
+          state.snapshot = data.snapshot;
+          state.orderBooks = data.orderBooks;
+          state.quoteSource = data.quoteSource;
+          renderMarket();
+        }
+      });
+    }
+
+    function renderAll() {
+      if (!state) return;
+      $('t-source').textContent = state.quoteSource || 'local';
+      $('t-accounts').textContent = state.stats.accountsCount;
+      $('t-algos').textContent = state.stats.totalAlgos;
+      $('t-cycles').textContent = state.stats.cycles;
+      $('t-vault').textContent = state.vaultCount;
+      $('merkle-root').textContent = 'Merkle Root: ' + state.merkleRoot;
+      renderMarket();
+      renderAccounts();
+      renderAuto();
+      renderOrders();
+      renderVault();
+      renderContacts();
+    }
+
+    function renderMarket() {
+      if (!state || !state.market) return;
+      const sym = $('mkt-symbol').value;
+      const m = state.market[sym];
+      const book = state.orderBooks[sym];
+      $('ticker-strip').innerHTML = Object.values(state.market).map((x) => {
+        const chg = x.open > 0 ? ((x.price - x.open) / x.open) * 100 : 0;
+        const cls = chg >= 0 ? 'pos' : 'neg';
+        return `<span style="margin-left:14px"><strong>${x.sym}</strong> $${x.price.toFixed(3)} <span class="${cls}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span></span>`;
+      }).join('');
+      if (m) {
+        $('chart-title').textContent = m.name;
+        $('chart-price').textContent = '$' + m.price.toFixed(3);
+        $('chart-indicators').textContent = `SMA20 $${m.sma20.toFixed(2)} · RSI ${m.rsi.toFixed(1)} · VWAP $${m.vwap.toFixed(2)} · Vol ${Math.round(m.volume).toLocaleString()}`;
+        drawChart(m.hist || [m.price]);
+      }
+      if (book) {
+        const rows = [];
+        book.asks.forEach((a) => rows.push(`<tr><td class="neg">ASK</td><td class="num neg">$${a.price.toFixed(3)}</td><td class="num">${a.size}</td><td>${a.resting ? 'Resting Limit' : 'Book'}</td></tr>`));
+        rows.push(`<tr><td colspan="4" class="num" style="text-align:center;color:var(--accent);font-weight:700">MID $${book.mid.toFixed(3)} · SPREAD $${book.spread.toFixed(3)}</td></tr>`);
+        book.bids.forEach((b) => rows.push(`<tr><td class="pos">BID</td><td class="num pos">$${b.price.toFixed(3)}</td><td class="num">${b.size}</td><td>${b.resting ? 'Resting Limit' : 'Book'}</td></tr>`));
+        $('orderbook-body').innerHTML = rows.join('');
+      }
+    }
+
+    function drawChart(hist) {
+      const c = $('price-chart');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const pad = 20;
+      const min = Math.min(...hist);
+      const max = Math.max(...hist);
+      const span = Math.max(0.01, max - min);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const y = pad + ((c.height - pad * 2) * i) / 3;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(c.width - pad, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      hist.forEach((p, i) => {
+        const x = pad + (hist.length === 1 ? 0 : ((c.width - pad * 2) * i) / (hist.length - 1));
+        const y = c.height - pad - ((p - min) / span) * (c.height - pad * 2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderAccounts() {
+      $('accounts-body').innerHTML = state.accounts.map((a) => `
+        <tr style="cursor:pointer;${a.id === selectedAccId ? 'background:rgba(56,189,248,0.12)' : ''}" onclick="selectAcc('${esc(a.id)}')">
+          <td class="mono" style="color:var(--accent)">${esc(a.id)}</td>
+          <td>${esc(a.name)}</td>
+          <td>${esc(a.risk)}</td>
+          <td class="num">${fmt(a.cash)}</td>
+          <td class="num"><strong>${fmt(a.equity)}</strong></td>
+          <td class="num">${a.algos.length}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">No accounts yet.</td></tr>';
+
+      $('ord-acc').innerHTML = state.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)} (${fmt(a.cash)})</option>`).join('');
+
+      const acc = state.accounts.find((x) => x.id === selectedAccId) || state.accounts[0];
+      if (!acc) return;
+      $('algo-matrix-title').textContent = `31-Algorithm Matrix — ${acc.id} (${acc.name}, seed ${acc.seed})`;
+      $('algos-body').innerHTML = acc.algos.map((g) => `
+        <tr>
+          <td class="mono">${esc(g.id)}</td><td>${esc(g.mod)}</td><td>${esc(g.name)}</td>
+          <td class="num">${g.weight.toFixed(2)}</td><td class="num">${g.bias.toFixed(3)}</td>
+          <td class="num">${g.sensitivity.toFixed(2)}</td><td>${g.active ? 'Yes' : 'Off'}</td>
+        </tr>`).join('');
+    }
+    window.selectAcc = (id) => { selectedAccId = id; renderAccounts(); };
+
+    function renderAuto() {
+      $('consensus-body').innerHTML = (state.consensusRows || []).map((r) => `
+        <tr>
+          <td class="mono">${esc(r.accountId)}</td><td><strong>${esc(r.symbol)}</strong></td>
+          <td class="num">${Number(r.score).toFixed(3)}</td>
+          <td class="${r.decision === 'BUY' ? 'pos' : r.decision === 'SELL' ? 'neg' : ''}">${esc(r.decision)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">Run a cycle to compute 31-algorithm consensus.</td></tr>';
+    }
+
+    function renderOrders() {
+      const open = (state.orders || []).filter((o) => o.status === 'open');
+      $('open-orders-body').innerHTML = open.map((o) => `
+        <tr>
+          <td class="mono">${esc(o.id)}</td><td class="mono">${esc(o.accountId)}</td>
+          <td class="mono">${esc(o.side.toUpperCase())} ${Number(o.qty)} ${esc(o.symbol)}</td>
+          <td class="num">${fmt(o.limit)}</td>
+          <td><button class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="cancelOrd('${esc(o.id)}')">Cancel</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">No open limit orders.</td></tr>';
+
+      $('trades-body').innerHTML = (state.trades || []).slice().reverse().slice(0, 40).map((t) => `
+        <tr>
+          <td class="mono">${esc(t.ts.slice(11, 19))}</td><td class="mono">${esc(t.accountId)}</td>
+          <td class="mono">${esc(t.side.toUpperCase())} ${Number(t.qty)} ${esc(t.symbol)}</td>
+          <td class="num">${fmt(t.price)}</td><td class="num">${fmt(t.notional)}</td><td>${esc(t.source)}</td>
+        </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">No fills yet.</td></tr>';
+    }
+    window.cancelOrd = async (id) => {
+      await fetch(`${API}/orders/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      toast(`Cancelled ${id}`);
+      loadFullState();
+    };
+
+    function renderVault() {
+      $('vault-body').innerHTML = (state.vault || []).slice().reverse().slice(0, 60).map((b) => `
+        <tr>
+          <td class="mono">${Number(b.index)}</td>
+          <td class="mono" style="color:var(--accent)">${esc(b.eventType)}</td>
+          <td class="mono">${esc(b.timestamp.replace('T', ' ').slice(0, 19))}</td>
+          <td class="mono">${esc(b.hash.slice(0, 26))}…</td>
+          <td style="font-size:11px;color:var(--muted)">${esc(b.attestation)}</td>
+        </tr>`).join('');
+    }
+
+    function renderContacts() {
+      const q = ($('contact-search').value || '').toLowerCase();
+      const rows = (state.contacts || []).filter((c) => !q || Object.values(c).some((v) => String(v).toLowerCase().includes(q)));
+      $('contacts-body').innerHTML = rows.map((c) => `
+        <tr>
+          <td style="font-size:12px">${esc(c.category)}</td><td><strong>${esc(c.org)}</strong></td>
+          <td>${esc(c.contact)}</td><td class="mono" style="font-size:11px">${c.email !== 'N/A' ? esc(c.email) : ''} ${c.phone !== 'N/A' ? esc(c.phone) : ''}</td>
+          <td class="mono" style="font-size:11px;color:var(--accent)">${esc(c.reference)}</td>
+        </tr>`).join('');
+    }
+
+    // Tab navigation
+    document.querySelectorAll('nav button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    $('mkt-symbol').addEventListener('change', renderMarket);
+    $('contact-search').addEventListener('input', renderContacts);
+    $('btn-poll-once').addEventListener('click', pollMarket);
+    $('btn-poll-toggle').addEventListener('click', () => {
+      pollActive = !pollActive;
+      $('btn-poll-toggle').textContent = pollActive ? 'Pause Ajax Poll' : 'Resume Ajax Poll';
+    });
+
+    $('btn-create-acc').addEventListener('click', async () => {
+      const res = await fetch(API + '/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: $('acc-name').value,
+          capital: Number($('acc-cap').value),
+          risk: $('acc-risk').value,
+          auto: true,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        selectedAccId = data.account.id;
+        $('acc-name').value = '';
+        toast(`Created ${data.account.id} with 31 deterministic algorithms.`);
+        loadFullState();
+      }
+    });
+
+    $('btn-seed-3').addEventListener('click', async () => {
+      const res = await fetch(API + '/accounts/quick-seed', { method: 'POST' });
+      if (res.ok) { toast('Seeded 3 accounts (93 algorithms total).'); loadFullState(); }
+    });
+
+    async function runAutoCycle() {
+      const res = await fetch(API + '/auto-trade/cycle', { method: 'POST' });
+      if (!res.ok) return;
+      const data = await res.json();
+      state = data;
+      mirrorLocal(state);
+      renderAll();
+      const logEl = $('auto-log');
+      const line = `[${new Date().toISOString().slice(11, 19)}] Cycle #${data.cycle}: ${data.signalsEvaluated} signals evaluated, ${data.fillsCount} fills executed.\n`;
+      logEl.textContent = line + logEl.textContent;
+    }
+
+    $('btn-auto-once').addEventListener('click', runAutoCycle);
+    $('btn-auto-toggle').addEventListener('click', () => {
+      autoActive = !autoActive;
+      $('btn-auto-toggle').textContent = autoActive ? 'Pause Auto-Trading' : 'Start Auto-Trading (3s)';
+      $('btn-auto-toggle').className = autoActive ? 'btn btn-red' : 'btn btn-green';
+      if (autoActive) { runAutoCycle(); autoTimer = setInterval(runAutoCycle, 3000); }
+      else clearInterval(autoTimer);
+    });
+
+    $('btn-submit-order').addEventListener('click', async () => {
+      const res = await fetch(API + '/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountId: $('ord-acc').value,
+          symbol: $('ord-sym').value,
+          side: $('ord-side').value,
+          type: $('ord-type').value,
+          qty: Number($('ord-qty').value),
+          limitPrice: Number($('ord-limit').value),
+        }),
+      });
+      const data = await res.json();
+      toast(res.ok ? (data.filled ? 'Market order filled.' : 'Limit order placed on book.') : (data.error || 'Rejected'));
+      loadFullState();
+    });
+
+    $('btn-verify-vault').addEventListener('click', async () => {
+      const res = await fetch(API + '/vault/verify', { method: 'POST' });
+      const data = await res.json();
+      toast(data.message);
+    });
+
+    $('btn-import-example').addEventListener('click', () => {
+      $('import-raw').value = `Allocate $250,000 conservative trust pool for SSA disability housing\nPNC Custody Desk, institutional.desk@pnc.com, (412) 768-8416\nSurvivor Liquidity Reserve,350000,balanced,true`;
+    });
+
+    $('btn-import').addEventListener('click', async () => {
+      const res = await fetch(API + '/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: $('import-raw').value }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        $('import-result').textContent = `Imported ${data.importedAccounts} account(s) (${data.totalAlgosGenerated} algos) and ${data.importedContacts} contact(s).`;
+        $('import-raw').value = '';
+        loadFullState();
+      } else {
+        $('import-result').textContent = data.error || 'Import failed.';
+      }
+    });
+
+    loadFullState();
+    pollTimer = setInterval(() => { if (pollActive) pollMarket(); }, 1500);
+  </script>
+</body>
+</html>

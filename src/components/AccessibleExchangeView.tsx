@@ -20,9 +20,10 @@ import { WalletView } from './WalletView.tsx';
 import { ConversionView } from './ConversionView.tsx';
 import { TradingView } from './TradingView.tsx';
 import { HoldingsView } from './HoldingsView.tsx';
+import { BancorpDebitView } from './BancorpDebitView.tsx';
 import { Holding, Order, Trade } from '../types';
 
-type ExchangeTab = 'guided' | 'market' | 'accounts' | 'auto' | 'orders' | 'wallets' | 'reserve';
+type ExchangeTab = 'guided' | 'market' | 'accounts' | 'auto' | 'orders' | 'debit' | 'wallets' | 'reserve';
 
 interface AccessibleExchangeViewProps {
   initialTab?: string;
@@ -35,7 +36,7 @@ interface AccessibleExchangeViewProps {
   onOpenAuth?: () => void;
 }
 
-const VALID_TABS: ExchangeTab[] = ['guided', 'market', 'accounts', 'auto', 'orders', 'wallets', 'reserve'];
+const VALID_TABS: ExchangeTab[] = ['guided', 'market', 'accounts', 'auto', 'orders', 'debit', 'wallets', 'reserve'];
 
 export const AccessibleExchangeView: React.FC<AccessibleExchangeViewProps> = ({
   initialTab,
@@ -249,6 +250,7 @@ export const AccessibleExchangeView: React.FC<AccessibleExchangeViewProps> = ({
     { id: 'accounts', label: 'Accounts & 31 Algos' },
     { id: 'auto', label: 'Auto-Trading' },
     { id: 'orders', label: 'Orders & Settlement' },
+    { id: 'debit', label: 'Debit Cards' },
     { id: 'wallets', label: 'Wallets & Convert' },
     { id: 'reserve', label: 'Reserve Order Book' },
   ];
@@ -256,13 +258,31 @@ export const AccessibleExchangeView: React.FC<AccessibleExchangeViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       <header className="space-y-2 border-b border-slate-800/80 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-50">
-          Accessible Digital Currency Exchange
-        </h1>
-        <p className="text-sm text-muted-a11y max-w-3xl leading-relaxed">
-          Calm, screen-reader-friendly trading with large controls, plain-language cost previews, optional confirmations
-          on orders above $1,000, dual-HSM oversight above $10,000, and 31 deterministic strategies per account.
-        </p>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-50">
+              Accessible Digital Currency Exchange
+            </h1>
+            <p className="text-sm text-muted-a11y max-w-3xl leading-relaxed">
+              Calm, screen-reader-friendly trading with large controls, plain-language cost previews, optional confirmations
+              on orders above $1,000, dual-HSM oversight above $10,000, and 31 deterministic strategies per account.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="/live-exchange.html"
+              className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm whitespace-nowrap"
+            >
+              Open HTML5 Ajax Exchange
+            </a>
+            <a
+              href="/api/live-exchange/download-html"
+              className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-100 font-medium text-sm whitespace-nowrap"
+            >
+              Download HTML
+            </a>
+          </div>
+        </div>
 
         {/* Quiet live ticker strip */}
         <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm tabular-nums">
@@ -1125,6 +1145,9 @@ export const AccessibleExchangeView: React.FC<AccessibleExchangeViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* BANCORP DEBIT CARD ISSUING */}
+      {tab === 'debit' && <BancorpDebitView />}
 
       {/* WALLETS & CONVERT */}
       {tab === 'wallets' && (

@@ -9,8 +9,16 @@ import jwt from 'jsonwebtoken';
 import { GoogleAuth } from 'google-auth-library';
 import { GoogleGenAI } from '@google/genai';
 import { getOrCreateUser, getAllUsers } from './src/db/users.ts';
-import { recordSheetsSync, getSheetsSyncs, recordTransaction, getAllTransactions } from './src/db/exchangeData.ts';
-import { adminAuth } from './src/lib/firebase-admin.ts';
+import {
+  recordSheetsSync,
+  getSheetsSyncsForFirebaseUid,
+  getTransactionsForFirebaseUid,
+} from './src/db/exchangeData.ts';
+import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
+import { createLiveExchangeRouter } from './src/server/liveExchangeRouter.ts';
+import { createInteropRouter } from './src/server/interopRouter.ts';
+import { createBancorpDebitRouter } from './src/server/bancorpDebitRouter.ts';
+import { createNasdaqRouter } from './src/server/nasdaqRouter.ts';
 
 dotenv.config();
 
@@ -2217,89 +2225,83 @@ async function startServer() {
   });
 
   // Cloud SQL & Firebase User Sync
-  app.post('/api/cloudsql/sync-user', async (req: Request, res: Response) => {
+  app.post('/api/cloudsql/sync-user', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
-      let uid = req.body.uid;
-      let email = req.body.email;
-      let name = req.body.name;
+      const uid = req.user!.uid;
+      const email = req.user!.email || req.body.email || '';
+      const name = req.user!.name || req.body.name;
 
-      const authHeader = req.headers.authorization;
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        try {
-          const decoded = await adminAuth.verifyIdToken(authHeader.split('Bearer ')[1]);
-          uid = decoded.uid;
-          email = decoded.email || email;
-          name = decoded.name || name;
-        } catch (tokenErr) {
-          console.warn('Bearer token verification skipped/failed, using payload:', tokenErr);
-        }
-      }
-
-      if (!uid || !email) {
-        return res.status(400).json({ error: 'UID and email are required for sync' });
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required for sync' });
       }
 
       const sqlUser = await getOrCreateUser(uid, email, name);
       res.json({ success: true, user: sqlUser });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error in /api/cloudsql/sync-user:', err);
-      res.status(500).json({ error: err.message || 'Failed to sync user with Cloud SQL' });
+      const message = err instanceof Error ? err.message : 'Database query failed. Please try again later.';
+      res.status(500).json({ error: message });
     }
   });
 
   // Cloud SQL Get All Users
-  app.get('/api/cloudsql/users', async (_req: Request, res: Response) => {
+  app.get('/api/cloudsql/users', requireAuth, async (_req: AuthRequest, res: Response) => {
     try {
       const sqlUsers = await getAllUsers();
       res.json({ users: sqlUsers });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error in /api/cloudsql/users:', err);
-      res.status(500).json({ error: err.message || 'Failed to fetch users from Cloud SQL' });
+      const message = err instanceof Error ? err.message : 'Database query failed. Please try again later.';
+      res.status(500).json({ error: message });
     }
   });
 
   // Cloud SQL Sheets Sync Records
-  app.post('/api/cloudsql/sheets-sync', async (req: Request, res: Response) => {
+  app.post('/api/cloudsql/sheets-sync', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
-      const { userId, spreadsheetId, spreadsheetUrl, title, sheetType, syncedRows } = req.body;
+      const { spreadsheetId, spreadsheetUrl, title, sheetType, syncedRows } = req.body;
       if (!spreadsheetId || !title) {
         return res.status(400).json({ error: 'spreadsheetId and title are required' });
       }
 
+      const sqlUser = await getOrCreateUser(req.user!.uid, req.user!.email ?? '', req.user!.name);
       const record = await recordSheetsSync(
-        userId || null,
-        spreadsheetId,
-        spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${spreadsheetId}`,
-        title,
-        sheetType || 'general',
-        syncedRows || 0
+        sqlUser.id,
+        String(spreadsheetId),
+        String(spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${spreadsheetId}`),
+        String(title),
+        String(sheetType || 'general'),
+        Number(syncedRows) || 0
       );
 
       res.json({ success: true, record });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error in /api/cloudsql/sheets-sync:', err);
-      res.status(500).json({ error: err.message || 'Failed to record sheets sync' });
+      const message = err instanceof Error ? err.message : 'Database query failed. Please try again later.';
+      res.status(500).json({ error: message });
     }
   });
 
-  app.get('/api/cloudsql/sheets-syncs', async (_req: Request, res: Response) => {
+  app.get('/api/cloudsql/sheets-syncs', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
-      const syncs = await getSheetsSyncs();
+      const syncs = await getSheetsSyncsForFirebaseUid(req.user!.uid);
       res.json({ syncs });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error in /api/cloudsql/sheets-syncs:', err);
-      res.status(500).json({ error: err.message || 'Failed to fetch sheets syncs' });
+      const message = err instanceof Error ? err.message : 'Database query failed. Please try again later.';
+      res.status(500).json({ error: message });
     }
   });
 
   // Cloud SQL Transactions
-  app.get('/api/cloudsql/transactions', async (_req: Request, res: Response) => {
+  app.get('/api/cloudsql/transactions', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
-      const txs = await getAllTransactions();
+      const txs = await getTransactionsForFirebaseUid(req.user!.uid);
       res.json({ transactions: txs });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error in /api/cloudsql/transactions:', err);
-      res.status(500).json({ error: err.message || 'Failed to fetch transactions from Cloud SQL' });
+      const message = err instanceof Error ? err.message : 'Database query failed. Please try again later.';
+      res.status(500).json({ error: message });
     }
   });
 
@@ -2437,6 +2439,15 @@ Analyze this uploaded image (financial statement, trade ticket, verification bad
       });
     }
   });
+
+  // Live HTML5/Ajax Exchange Engine (server-authoritative persistent ledger)
+  app.use('/api/live-exchange', createLiveExchangeRouter());
+  // CUSIP, Luna Thames, Fedwire ISO 20022, FIX 4.4, SEC 13F & Automation Interoperability API
+  app.use('/api/interop', createInteropRouter());
+  // The Bancorp Bank Sponsor Debit Card Full Issuing API (PCI-aware masked tokens)
+  app.use('/api/bancorp/debit', createBancorpDebitRouter());
+  // Nasdaq Interoperability Suite (ITCH 5.0, OUCH 5.0, RASH, FIX 4.2/4.4/5.0, DROP 2.0, TRF, CAT, CNS, SMARTS)
+  app.use('/api/nasdaq', createNasdaqRouter());
 
   // Vite Middleware (Dev) / Static Serve (Prod)
   if (process.env.NODE_ENV !== 'production') {

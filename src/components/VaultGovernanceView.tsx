@@ -5,9 +5,12 @@ import { CONTACTS, CONTINGENCY_MATRIX, CENTURY_CHARTER, VaultBlock } from '../li
 import { ReconciliationView } from './ReconciliationView.tsx';
 import { StatementsView } from './StatementsView.tsx';
 import { ImageAnalysisView } from './ImageAnalysisView.tsx';
+import { InteropHubView } from './InteropHubView.tsx';
+import { BaltimoreStackPortalView } from './BaltimoreStackPortalView.tsx';
+import { NasdaqInteropView } from './NasdaqInteropView.tsx';
 import { Activity, Holding, Order, Statement, Trade } from '../types';
 
-type VaultTab = 'audit' | 'risk' | 'registry' | 'custody';
+type VaultTab = 'audit' | 'interop' | 'nasdaq' | 'portal' | 'risk' | 'registry' | 'custody';
 
 interface VaultGovernanceViewProps {
   initialTab?: string;
@@ -20,7 +23,7 @@ interface VaultGovernanceViewProps {
   onOpenAuth?: () => void;
 }
 
-const VALID_TABS: VaultTab[] = ['audit', 'risk', 'registry', 'custody'];
+const VALID_TABS: VaultTab[] = ['audit', 'interop', 'nasdaq', 'portal', 'risk', 'registry', 'custody'];
 
 const EXAMPLE_IMPORT = `name,capital,risk,auto
 Accessible Disability Pool,200000,conservative,true
@@ -79,12 +82,37 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
   }, [contactSearch]);
 
   const handleImport = async () => {
-    const res = await importAccountsFromText(importText);
-    if (res.ok) {
-      setImportStatus({ ok: true, msg: `Imported ${res.count} account(s) with 31 algorithms each.` });
+    const raw = importText.trim();
+    if (!raw) {
+      setImportStatus({ ok: false, msg: 'Paste JSON, CSV, or exported chat text first.' });
+      return;
+    }
+    try {
+      const serverRes = await fetch('/api/live-exchange/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: raw }),
+      });
+      const serverData = await serverRes.json();
+      if (!serverRes.ok) {
+        setImportStatus({ ok: false, msg: serverData.error || 'Import failed.' });
+        return;
+      }
+      // Also mirror account rows into client-side EnterpriseProvider when applicable
+      await importAccountsFromText(raw).catch(() => null);
+      setImportStatus({
+        ok: true,
+        msg: `Saved to server: ${serverData.importedAccounts} account(s) (${serverData.totalAlgosGenerated} algos) and ${serverData.importedContacts} contact(s).`,
+      });
       setImportText('');
-    } else {
-      setImportStatus({ ok: false, msg: res.error || 'Import failed.' });
+    } catch {
+      const res = await importAccountsFromText(raw);
+      if (res.ok) {
+        setImportStatus({ ok: true, msg: `Imported ${res.count} account(s) locally with 31 algorithms each.` });
+        setImportText('');
+      } else {
+        setImportStatus({ ok: false, msg: res.error || 'Import failed.' });
+      }
     }
   };
 
@@ -98,6 +126,9 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
 
   const tabs: { id: VaultTab; label: string }[] = [
     { id: 'audit', label: 'Audit Vault' },
+    { id: 'interop', label: 'API & Fed / 13F' },
+    { id: 'nasdaq', label: 'Nasdaq Interconnect' },
+    { id: 'portal', label: 'Organization Portal' },
     { id: 'risk', label: 'Risk & Stress Tests' },
     { id: 'registry', label: '13F Registry & Import' },
     { id: 'custody', label: 'Custody & Reports' },
@@ -293,6 +324,9 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
         </div>
       )}
 
+      {/* API INTEROPERABILITY, LUNA THAMES, FEDWIRE & 13F */}
+      {tab === 'interop' && <InteropHubView />}
+
       {/* RISK & STRESS TESTS */}
       {tab === 'risk' && (
         <div className="space-y-6">
@@ -437,10 +471,14 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
         <div className="space-y-6">
           <div className="surface-panel rounded-xl bg-[#0d1320] border border-slate-800/80 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-slate-100">Import Accounts (JSON / CSV)</h2>
+              <h2 className="text-lg font-semibold text-slate-100">Import Accounts &amp; Other Chats (JSON / CSV / Text)</h2>
               <button
                 type="button"
-                onClick={() => setImportText(EXAMPLE_IMPORT)}
+                onClick={() =>
+                  setImportText(
+                    `Allocate $250,000 conservative trust pool for SSA disability housing\nPNC Custody Desk, institutional.desk@pnc.com, (412) 768-8416\n${EXAMPLE_IMPORT}`
+                  )
+                }
                 className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-800"
               >
                 Fill Example
@@ -450,8 +488,8 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               rows={4}
-              aria-label="Paste JSON or CSV accounts"
-              placeholder="Paste CSV (name,capital,risk,auto) or JSON array..."
+              aria-label="Paste JSON, CSV, or exported chat text"
+              placeholder="Paste JSON array, CSV (name,capital,risk,auto), or exported chat transcripts with contacts/allocations..."
               className="w-full rounded-lg bg-[#090d16] border border-slate-700 p-3 text-xs font-mono text-slate-100"
             />
             <div className="flex flex-wrap items-center gap-3">
@@ -527,6 +565,12 @@ export const VaultGovernanceView: React.FC<VaultGovernanceViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* NASDAQ INTERCONNECT */}
+      {tab === 'nasdaq' && <NasdaqInteropView />}
+
+      {/* ORGANIZATION PORTAL */}
+      {tab === 'portal' && <BaltimoreStackPortalView />}
 
       {/* CUSTODY & REPORTS */}
       {tab === 'custody' && (

@@ -23,7 +23,7 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
-import { initAuth, googleSignIn, logoutGoogle, getAccessToken, db } from '../lib/firebase.ts';
+import { initAuth, googleSignIn, logoutGoogle, getAccessToken, authFetch, db } from '../lib/firebase.ts';
 import { exportTransactionsToGoogleSheet, exportStatementsToGoogleSheet, SheetExportResult } from '../services/sheetsService.ts';
 import { User as FirebaseUser } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
@@ -82,23 +82,20 @@ export const StatementsView: React.FC<StatementsViewProps> = ({
       (user, token) => {
         setGoogleUser(user);
         if (token) setGoogleToken(token);
-        // Sync user to Cloud SQL
-        fetch('/api/cloudsql/sync-user', {
+        // Sync user with Firebase ID token
+        authFetch('/api/cloudsql/sync-user', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
           body: JSON.stringify({
-            uid: user.uid,
-            email: user.email,
             name: user.displayName,
           }),
-        }).catch((e) => console.warn('Cloud SQL user sync:', e));
+        })
+          .then(() => loadSheetsSyncs())
+          .catch((e) => console.warn('Account sync skipped:', e));
       },
       () => {
         setGoogleUser(null);
         setGoogleToken(null);
+        setSheetSyncList([]);
       }
     );
     return () => {
@@ -106,17 +103,13 @@ export const StatementsView: React.FC<StatementsViewProps> = ({
     };
   }, []);
 
-  // Fetch Sheets Sync history from Cloud SQL
+  // Fetch Sheets Sync history for signed-in user
   const loadSheetsSyncs = () => {
-    fetch('/api/cloudsql/sheets-syncs')
-      .then((res) => res.json())
+    authFetch('/api/cloudsql/sheets-syncs')
+      .then((res) => (res.ok ? res.json() : { syncs: [] }))
       .then((data) => setSheetSyncList(data.syncs || []))
       .catch((err) => console.warn('Failed to load sheets syncs:', err));
   };
-
-  useEffect(() => {
-    loadSheetsSyncs();
-  }, []);
 
   // Fetch wallet transactions for unified transaction view
   useEffect(() => {
@@ -580,19 +573,17 @@ export const StatementsView: React.FC<StatementsViewProps> = ({
 
       setSheetExportResult(result);
 
-      // Persist sync to Cloud SQL PostgreSQL database
-      await fetch('/api/cloudsql/sheets-sync', {
+      // Persist sync record with Firebase ID token
+      await authFetch('/api/cloudsql/sheets-sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: 1,
           spreadsheetId: result.spreadsheetId,
           spreadsheetUrl: result.spreadsheetUrl,
           title: result.title,
           sheetType: type,
           syncedRows: rowCount,
         }),
-      }).catch((e) => console.warn('Cloud SQL sync log failed:', e));
+      }).catch((e) => console.warn('Sync log failed:', e));
 
       // Persist record to Firestore
       if (googleUser?.uid) {
